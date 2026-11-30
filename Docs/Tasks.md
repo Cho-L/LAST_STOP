@@ -23,6 +23,8 @@ Milestones are defined in `Docs/Roadmap.md`. Past verification records (side-vie
 
 ## Art and audio (needs image or audio tools, not text-only agents)
 - DONE - Art: player and zombie model sheets approved 2026-11-30 (`Docs/Media/ModelSheets/`).
+- REVIEW - Art: zombie MVP animation drafts (Walk, Attack, Hit × 5 directions, Death D) complete (2026-11-30); need post-processing.
+- REVIEW - Art: player MVP animation drafts (Walk, Idle, AttackA, Hurt) for all 5 drawn directions (2026-11-30, `Docs/Media/AnimationDrafts/`); need post-processing.
 - TODO - Art: MVP animation rows (Idle, Walk, AttackA, Hurt / Walk, Attack, Hit, Death) from the approved sheets (`Docs/Sprint1/Art.md`).
 - BLOCKED - Roof weapon art: earlier 4-direction side-view concept failed review; respecified as 8-direction top-down in `Docs/Sprint1/Art.md` A6.
 - TODO - Sound: arrival cue and isolated game-audio listening check (`Docs/Sprint1/Sound.md`).
