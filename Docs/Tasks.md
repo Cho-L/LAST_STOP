@@ -15,8 +15,8 @@ Milestones are defined in `Docs/Roadmap.md`. Past verification records (side-vie
 - TODO - Producer: first playtest against `Docs/Playtest.md` once the top-down interior is playable.
 
 ## Waiting on director decisions
-- REVIEW - Top-down interior spec: questions 1, 5 and the entry-stagger part of 12 decided on 2026-11-27; others open (`Docs/Specs/InteriorTopDown.md` section 8).
-- REVIEW - Bus capacity spec: direction approved 2026-11-27; capacity, slowdown values and spawn pacing open (`Docs/Specs/BusCapacity.md` section 5).
+- REVIEW - Top-down interior spec: questions 1-5, 7, 8, 10 and 12 decided (2026-11-27/30); 6, 9 and 11 open (`Docs/Specs/InteriorTopDown.md` section 8).
+- REVIEW - Bus capacity spec: direction and distance-based spawning approved; capacity, slowdown and minimum spawn values open (`Docs/Specs/BusCapacity.md` section 5).
 - REVIEW - Art spec: open questions at the end of `Docs/Sprint1/Art.md`; MVP asset scope at its top.
 - TODO - Planning: proposal for exterior engagement (why players should look outside); see `Docs/Roadmap.md` proposals.
 - TODO - Planning: difficulty system proposal (entry stagger values already set); timing needs approval.
