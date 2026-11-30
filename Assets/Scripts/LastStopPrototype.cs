@@ -43,6 +43,8 @@ namespace LastStop
         private const float InteriorWorldOffsetX = 100f;
         private const float DemoDurationSeconds = 480f;
         private const float ExteriorAttackInterval = 0.55f;
+        // Proposed value, pending director balance review: each rapid-fire pick adds +50% of the base fire rate.
+        private const float RapidFireSpeedStep = 0.5f;
         private const float InteriorAttackInterval = 0.18f;
         private const float InteriorComboWindow = 0.55f;
         private const float CombatDuckSeconds = 0.30f;
@@ -86,6 +88,7 @@ namespace LastStop
         private bool playtestAttackLogged;
         private float exteriorDamage = 1f;
         private float exteriorAttackSpeedMultiplier = 1f;
+        private int peaShooterLevel = 1;
         private bool exteriorPiercingUnlocked;
         private bool bubbleLauncherUnlocked;
         private float bubbleAttackTimer;
@@ -1360,7 +1363,7 @@ namespace LastStop
             statusPanel.transform.SetAsLastSibling();
             levelUpText.text = "버스 레벨 업 · 강화 하나 선택";
             levelUpChoiceLabels[0].text = bubbleLauncherUnlocked && !exteriorPiercingUnlocked ? "관통 탄환" : "콩알 연발포";
-            levelUpChoiceDetails[0].text = bubbleLauncherUnlocked && !exteriorPiercingUnlocked ? "느려진 적 명중 시\n팝콘 분열탄" : "외부 자동 공격력 +1";
+            levelUpChoiceDetails[0].text = bubbleLauncherUnlocked && !exteriorPiercingUnlocked ? "느려진 적 명중 시\n팝콘 분열탄" : "외부 자동 공격 속도 +50%";
             levelUpChoiceLabels[1].text = flameSkewerUnlocked ? $"꼬치 화염 강화 {flameSkewerLevel + 1}" : bubbleLauncherUnlocked ? "꼬치 화염기" : "말랑 비눗방울";
             levelUpChoiceDetails[1].text = flameSkewerUnlocked ? "화염 피해 +1" : bubbleLauncherUnlocked ? "외부 단일 화염\n내부 공격에 범위 화염" : "적 한 마리 타격·감속";
             levelUpChoiceLabels[2].text = "차체 보강";
@@ -1404,8 +1407,9 @@ namespace LastStop
                     }
                     else
                     {
-                        exteriorDamage += 1f;
-                        rewardMessage = "강화: 콩알 연발포 — 외부 자동 공격력 +1";
+                        exteriorAttackSpeedMultiplier += RapidFireSpeedStep;
+                        peaShooterLevel++;
+                        rewardMessage = "강화: 콩알 연발포 — 외부 자동 공격 속도 +50%";
                     }
                     break;
                 case 2:
@@ -1580,7 +1584,7 @@ namespace LastStop
             hitSourceLabel.text = !levelUpOpen && Time.unscaledTime < hitSourceLabelUntil ? hitSourceMessage : string.Empty;
             hitSourceLabel.color = new Color(1f, 0.72f, 0.45f);
             var armorLevel = Mathf.Max(0, Mathf.RoundToInt((runState.SharedMaxHealth - LastStopContentCatalog.YellowBus.MaxHealth) / 25f));
-            var loadoutText = "장비\n" + $"콩알포 Lv {Mathf.RoundToInt(exteriorDamage)}";
+            var loadoutText = "장비\n" + $"콩알포 Lv {peaShooterLevel}";
             var loadoutRows = 2;
             if (bubbleLauncherUnlocked) { loadoutText += "\n말랑 비눗방울"; loadoutRows++; }
             if (flameSkewerUnlocked) { loadoutText += $"\n화염 꼬치 Lv {flameSkewerLevel + 1}"; loadoutRows++; }
