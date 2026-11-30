@@ -158,7 +158,7 @@
 
 ## 3. NUnit 테스트 계획
 
-### 3.1 어셈블리 정의 (승인 필요, 아직 생성하지 않음)
+### 3.1 어셈블리 정의 (2026-11-30 감독 승인, PR-1에서 생성)
 
 ```
 Assets/Scripts/LastStop.Runtime.asmdef            (신규)
@@ -295,7 +295,8 @@ PlayMode 공통 규칙:
 ## 5. 감독 PC 배치모드 실행 명령 (Windows)
 
 전제:
-- Unity 6000.3.15f1 Hub 기본 설치 경로를 가정합니다. 다르면 `$unity`를 바꿉니다.
+- 감독 PC의 Unity 6000.3.15f1 경로는 `D:\Unity\Unity Hub\edtior\6000.3.15f1\Editor\Unity.exe`입니다(Hub 기본 경로가 아님, `edtior`는 실제 폴더 이름). 다른 PC에서는 `$unity`를 바꿉니다.
+- 결과와 로그는 저장소 밖 `$env:TEMP\laststop_tests`에 저장합니다. 그래서 `.gitignore` 변경이 필요 없습니다.
 - **같은 프로젝트를 Editor로 열어 둔 상태에서는 실행할 수 없습니다**(프로젝트 잠금). Editor를 닫고 실행합니다.
 - `-runTests` 사용 시 `-quit`를 붙이지 않습니다. 테스트가 끝나면 Unity가 스스로 종료합니다.
 - 종료 코드: 0 = 전부 통과, 2 = 테스트 실패 있음, 그 외 = 실행 오류(컴파일 실패, 라이선스 등). Unity.exe는 GUI 프로그램이라 PowerShell에서 `Start-Process -Wait -PassThru`로 종료 코드를 받습니다.
@@ -303,9 +304,9 @@ PlayMode 공통 규칙:
 ### PowerShell
 
 ```powershell
-$unity   = "C:\Program Files\Unity\Hub\Editor\6000.3.15f1\Editor\Unity.exe"
-$project = "C:\path\to\LAST_STOP"           # 실제 경로로 변경
-$out     = "$project\TestResults"
+$unity   = "D:\Unity\Unity Hub\edtior\6000.3.15f1\Editor\Unity.exe"
+$project = "C:\Dev\LAST_STOP"               # 체크아웃(worktree) 경로
+$out     = "$env:TEMP\laststop_tests"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
 # EditMode
@@ -332,14 +333,15 @@ $p = Start-Process -FilePath $unity -Wait -PassThru -ArgumentList @(
 ### cmd.exe
 
 ```bat
-set UNITY="C:\Program Files\Unity\Hub\Editor\6000.3.15f1\Editor\Unity.exe"
-set PROJECT=C:\path\to\LAST_STOP
-if not exist "%PROJECT%\TestResults" mkdir "%PROJECT%\TestResults"
+set UNITY="D:\Unity\Unity Hub\edtior\6000.3.15f1\Editor\Unity.exe"
+set PROJECT=C:\Dev\LAST_STOP
+set OUT=%TEMP%\laststop_tests
+if not exist "%OUT%" mkdir "%OUT%"
 
-start "" /wait %UNITY% -batchmode -nographics -projectPath "%PROJECT%" -runTests -testPlatform EditMode -testResults "%PROJECT%\TestResults\EditMode-results.xml" -logFile "%PROJECT%\TestResults\EditMode-log.txt"
+start "" /wait %UNITY% -batchmode -nographics -projectPath "%PROJECT%" -runTests -testPlatform EditMode -testResults "%OUT%\EditMode-results.xml" -logFile "%OUT%\EditMode-log.txt"
 echo EditMode exit code: %ERRORLEVEL%
 
-start "" /wait %UNITY% -batchmode -projectPath "%PROJECT%" -runTests -testPlatform PlayMode -testResults "%PROJECT%\TestResults\PlayMode-results.xml" -logFile "%PROJECT%\TestResults\PlayMode-log.txt"
+start "" /wait %UNITY% -batchmode -projectPath "%PROJECT%" -runTests -testPlatform PlayMode -testResults "%OUT%\PlayMode-results.xml" -logFile "%OUT%\PlayMode-log.txt"
 echo PlayMode exit code: %ERRORLEVEL%
 ```
 
@@ -349,15 +351,17 @@ echo PlayMode exit code: %ERRORLEVEL%
 - 어셈블리 지정: `-assemblyNames "LastStop.Tests.PlayMode"`
 
 ### 결과 확인
-- `TestResults\*-results.xml`은 NUnit 3 형식입니다. 첫 줄의 `<test-run ... result="Passed" total=".." passed=".." failed="..">`를 보면 됩니다.
+- `*-results.xml`은 NUnit 3 형식입니다. 첫 줄의 `<test-run ... result="Passed" total=".." passed=".." failed="..">`를 보면 됩니다.
 - PowerShell 요약:
   ```powershell
   [xml]$r = Get-Content "$out\EditMode-results.xml"
   $r.'test-run' | Select-Object result, total, passed, failed, skipped
   ```
 - 컴파일 오류로 테스트가 실행되지 않으면 XML이 생성되지 않을 수 있습니다. 이때는 `*-log.txt`에서 `error CS`를 검색합니다.
-- `TestResults/` 폴더는 커밋하지 않도록 `.gitignore` 추가를 별도 제안합니다(현재 `.gitignore`에 없음). 필요한 결과만 `Docs/Verification/`에 요약해 남기는 기존 방식을 따릅니다.
+- 결과는 저장소 밖에 저장하고, 필요한 결과만 PR 코멘트나 `Docs/Verification/`에 요약해 남기는 기존 방식을 따릅니다.
 
-### 아직 확인되지 않은 것
-- 위 명령은 이 클라우드 세션에서 실행하지 못했습니다. 첫 실행 결과(종료 코드, XML 생성 여부)를 이 문서나 `Docs/Tasks.md`에 기록해 주시면 다음 스프린트 계획에 반영합니다.
-- PlayMode를 `-nographics`로 실행하면 카메라·Canvas 생성 코드가 문제없이 도는지 확인되지 않았습니다. 그래서 PlayMode는 그래픽 장치를 유지하는 명령을 기본으로 적었습니다.
+### 첫 실행 기록 (2026-11-30, 감독 PC, PR-1)
+- 위 PowerShell 명령을 그대로 실행했습니다. EditMode 종료 코드 0(5/5 통과: T01, T02 ×3, T27), PlayMode 종료 코드 0(1/1 통과: T26). 두 경우 모두 XML이 생성됐습니다.
+- `LogAssert.NoUnexpectedReceived()`는 일반 `Debug.Log`(게임의 `LAST_STOP_QA` 이벤트 로그)까지 실패로 처리하므로 T26에서 쓰지 않습니다. 오류 로그와 예외는 Test Framework 기본 동작으로 실패 처리됩니다(임시 음성 테스트로 확인).
+- 테스트 실행 중 Unity가 `ProjectSettings/ProjectSettings.asset`의 `ps4Passcode`를 채우고 `ProjectSettings/SceneTemplateSettings.json`을 만듭니다. 커밋하지 말고 되돌립니다.
+- PlayMode를 `-nographics`로 실행하는 경우는 아직 확인하지 않았습니다. PlayMode는 그래픽 장치를 유지하는 명령을 기본으로 둡니다.
