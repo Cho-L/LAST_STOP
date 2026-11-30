@@ -43,7 +43,7 @@ namespace LastStop
         private const float InteriorWorldOffsetX = 100f;
         private const float DemoDurationSeconds = 480f;
         private const float ExteriorAttackInterval = 0.55f;
-        // Proposed value, pending director balance review: each rapid-fire pick adds +50% of the base fire rate.
+        // Director-approved 2026-11-30: each rapid-fire pick adds +50% of the base fire rate (tune after playtest).
         private const float RapidFireSpeedStep = 0.5f;
         private const float InteriorAttackInterval = 0.18f;
         private const float InteriorComboWindow = 0.55f;

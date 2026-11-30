@@ -33,7 +33,7 @@ This file has three parts: **approved rules** (director-approved, binding), **cu
 
 ### 1.5 Combat feel and upgrades
 - Hit feedback (dealing and taking damage) should feel strong: accented audio for simultaneous hits, plus screen feedback such as shake, flash and hit-stop.
-- The rapid-fire upgrade card ("콩알 연발포") increases fire rate, as its name says, instead of adding damage.
+- The rapid-fire upgrade card ("콩알 연발포") increases fire rate, as its name says, instead of adding damage. Each pick adds +50% of the base fire rate (approved 2026-11-30; may be tuned after playtests).
 - Demo scope: three weapons and two support abilities. The full game targets at least seven weapon techs and combinations that can include five parts.
 
 ### 1.6 Art direction
