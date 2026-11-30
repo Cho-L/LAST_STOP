@@ -26,7 +26,7 @@ CHARS = {
     # cell, character height (art px), feet baseline y, chroma key, palette size
     "Player": dict(cell=128, height=80, base=104, key=(255, 0, 255), colors=32,
                    model="Player_ModelSheet_v1.webp"),
-    # cell 128 (not 96, same as player) so raised and lunging arms in Attack are not clipped (proposal, pending director review)
+    # cell 128 (not 96, same as player) so raised and lunging arms in Attack are not clipped (director-approved 2026-11-30)
     "Zombie": dict(cell=128, height=72, base=112, key=(0, 255, 0), colors=24,
                    model="Zombie_ModelSheet_v2.webp"),
 }

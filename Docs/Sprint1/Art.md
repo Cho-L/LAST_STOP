@@ -265,11 +265,11 @@
 | 항목 | 값 |
 |---|---|
 | 파일 | `Assets/Art/Characters/Enemies/LastStop_Rusher_TopDown_Sheet_v1.png` |
-| 셀 | **96x96 px** |
+| 셀 | **128x128 px** (감독 승인 2026-11-30, 원래 96. 공격 때 들어 올리거나 뻗은 팔이 잘리지 않게. 주인공과 같은 규격) |
 | 크기 | 키 약 **72 px**, 2족 보행 좀비풍 크리처(감독 결정). 플레이어(80 px)보다 작게 |
-| 피벗 | 발 중앙 **(48, 12) → (0.5, 0.125)** |
+| 피벗 | 발 중앙 **(64, 16) → (0.5, 0.125)** |
 | 방향 | **8방향 (감독 결정 2026-11-27)**: D, DR, R, UR, U를 그리고 DL, L, UL은 flipX. Death와 Breach는 D 1방향 |
-| 시트 배치 | 6열 x 17행 = **576x1632** (방향 순서 D→DR→R→UR→U) |
+| 시트 배치 | 6열 x 17행 = **768x2176** (방향 순서 D→DR→R→UR→U). 후처리 결과는 동작별 시트(`Docs/Media/Processed/Zombie_*.png`, 행 = 방향) |
 | 슬라이스 접두어 | `Rusher` |
 | 크로마 | **마젠타 `#FF00FF`** (좀비풍 크리처 결정에 따라 변경. 몸에 마젠타 계열 색을 쓰지 않는다) |
 | 색 상한 | 20색 + 외곽선 |
@@ -464,7 +464,7 @@ ANIMATION: {walk cycle, 6 frames, looping, contact poses on frames 1 and 4, body
 ### 6.4 A2 기본 적 (좀비풍 크리처, 감독 결정 2026-11-27)
 
 ```
-SUBJECT: one horizontal row of {6} equal frames, each cell 96x96 art pixels, a two-legged creature about 72 art pixels tall, feet on the same baseline near the bottom of each cell with about 12 pixels below, body at the same position in every cell.
+SUBJECT: one horizontal row of {6} equal frames, each cell 96x96 art pixels (generation only; the game sheet uses 128x128 cells after post-processing), a two-legged creature about 72 art pixels tall, feet on the same baseline near the bottom of each cell with about 12 pixels below, body at the same position in every cell.
 CHARACTER: a zombie-like night creature that used to be a bus passenger: hunched forward posture, overly long arms reaching ahead, grey-green skin (#5E6B4A, #8A9670), torn shirt (#6A607E, #BEB7D3) stained dark red (#7A1622), glowing pale yellow eyes (#FFD23A), slightly too-wide mouth. Creature-like rather than a realistic human corpse, not gory. Simple bold silhouette and few colors so it stays readable when fifty copies overlap. Identical design to the attached approved model sheet.
 DIRECTION: facing {down toward the camera}.
 ANIMATION: {shambling walk cycle, 6 frames, looping, arms swaying, head bobbing}.
@@ -595,7 +595,7 @@ def validate_sheet(path, size, max_colors):
 리뷰 조건: 960x540(1x)과 1920x1080(2x) 실제 플레이 캡처(정지와 실시간 영상). Art는 Unity를 실행하지 않으므로 캡처는 Development/QA가 만들고 통과 여부는 디렉터가 판정한다.
 
 **파일과 임포트**
-- [ ] 시트 크기가 5절과 같다(768x3840, 576x1632, 768x512, 768x96, 384x384, 144x240, 72x24, Bus body 320x144 / wheels 1280x144 등).
+- [ ] 시트 크기가 5절과 같다(768x3840, 768x2176, 768x512, 768x96, 384x384, 144x240, 72x24, Bus body 320x144 / wheels 1280x144 등).
 - [ ] alpha는 0과 255만 있다(`validate_sheet`).
 - [ ] 색 수가 항목별 상한 이하이고 모든 색이 마스터 팔레트(+캐릭터 램프)에 있다.
 - [ ] `.meta`: `filterMode: 0`, **모든 플랫폼** `textureCompression: 0`, `spritePixelsToUnits: 48`(또는 합의값), mipmap off, 자동 잔여 슬라이스 없음.
