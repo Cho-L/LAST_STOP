@@ -232,7 +232,7 @@ Assets/Tests/PlayMode/LastStop.Tests.PlayMode.asmdef  (신규)
 | T20 | 레벨업 중 적 피해 차단 | PlayMode 리플렉션 | A | `levelUpOpen` 상태에서 `DamageEnemy` 호출 → 체력 불변 |
 | T21 | 선택 후 재개 | PlayMode 리플렉션 | A | `ChooseLevelUp(3)` → `timeScale == 1`, HP·최대 HP +25 |
 | T22 | 연속 레벨업 | PlayMode / EditMode | A/B | XP를 2레벨분 설정 → 선택 후 즉시 다음 제안, `timeScale` 0 유지 |
-| T23 | 480초 도착 | PlayMode 리플렉션 / EditMode | A/B | `runElapsedSeconds = 479.99` → 1프레임 → `gameOver == true`, HP 0 아님(도착) |
+| T23 | 480초 도착 (현재 빌드 기준. 다음 버전은 거리 기반으로 바뀜: `Docs/Specs/InteriorTopDown.md` 6절 T23, `Docs/Specs/BusCapacity.md`) | PlayMode 리플렉션 / EditMode | A/B | `runElapsedSeconds = 479.99` → 1프레임 → `gameOver == true`, HP 0 아님(도착) |
 | T24 | 재시작 상태 초기화 | PlayMode | A | `SampleScene` 로드 → HP·적·레벨 변경 → `gameOver` 후 `Restart` 호출 → 한 프레임 대기 → 프로토타입 1개, HP 100/100, 레벨 1, 내외부 적 수 초기값, `timeScale == 1`, 외부 시점 |
 | T25 | 재시작 시 오디오 GameOver 재생 가능 | PlayMode | A | 재시작 후 `gameOverPlayed` 리셋 확인(`LastStopAudio` 리플렉션) |
 | T26 | 스모크: 부트스트랩 1개, 300프레임 예외 없음 | PlayMode | A | `LogAssert.NoUnexpectedReceived()` |
