@@ -20,9 +20,10 @@ This file has three parts: **approved rules** (director-approved, binding), **cu
 - Only actual enemy hits reduce shared HP, once per hit. Enemy count, surrounding, clinging and bus slowdown never reduce HP by themselves.
 - Shared HP <= 0 is defeat. R restarts after defeat or arrival.
 
-### 1.3 Arrival
+### 1.3 Arrival and spawning
 - Arrival is **distance-based**: at full bus speed the run reaches the next stop in eight minutes (480 s). A slowed or stopped bus arrives later.
 - Level-up pauses the whole game, including arrival progress, so a run can take longer than eight minutes of real time.
+- Enemy spawning follows travel progress (distance), with a minimum spawn rate while the bus is stopped. Exact rates remain subject to review.
 
 ### 1.4 Interior enemies and the player
 - An interior enemy moves toward the core. Each creature type has a **detection range**. When the player enters it, that enemy chases the player; otherwise it attacks the core on arrival. Detection applies only inside the bus. **Exterior enemies always chase the bus.**
@@ -31,8 +32,15 @@ This file has three parts: **approved rules** (director-approved, binding), **cu
 - Exterior projectiles stop tracking an enemy once it enters the bus.
 - **Interior entry stagger** will depend on a future difficulty setting: Easy 2 s, Hard 1 s, highest ("impossible") 0 s. Until the difficulty system exists, the current 0.6 s stays.
 
+### 1.4a Top-down interior details (2026-11-30)
+- Layout A: straight aisle, fixed camera showing the whole bus, driver on the right.
+- Aiming: facing direction first, snapping to a nearby enemy when nothing is in front.
+- Enemies separate softly so they do not stack (target: about 10 can attack the core at once).
+- Attack distances use body size (player 0.75, core edge 0.35); exact values remain tunable.
+- The doorway counter-attack on staggered entering enemies stays.
+
 ### 1.5 Combat feel and upgrades
-- Hit feedback (dealing and taking damage) should feel strong: accented audio for simultaneous hits, plus screen feedback such as shake, flash and hit-stop.
+- Hit feedback (dealing and taking damage) should feel strong: accented audio for simultaneous hits, plus screen feedback such as shake, flash and hit-stop. Simultaneous hits use the S-B aggregated accent (0.35 s window). Global hit-stop only on the third combo strike and when the player is hit (it also pauses arrival progress and the exterior); other hits use local hit-stop.
 - The rapid-fire upgrade card ("콩알 연발포") increases fire rate, as its name says, instead of adding damage. Each pick adds +50% of the base fire rate (approved 2026-11-30; may be tuned after playtests).
 - Demo scope: three weapons and two support abilities. The full game targets at least seven weapon techs and combinations that can include five parts.
 
@@ -69,9 +77,7 @@ The playable prototype (Windows build of 2026-11-19) implements the earlier base
 
 Decide these before or during implementation. Each spec lists its own questions with recommendations.
 
-- **Enemy spawn pacing:** time-based (current) or distance-based with a minimum spawn while stopped (recommended, avoids a slowdown spiral). `Docs/Specs/BusCapacity.md`.
-- **Capacity and slowdown numbers:** capacity 60, 8% per clinging enemy, stop at 13 are proposals.
-- **Top-down interior details:** layout, aiming, attack distances, enemy separation, hit-stop scope, doorway counter-attack. `Docs/Specs/InteriorTopDown.md` section 8.
-- **Simultaneous-hit audio policy:** S-B aggregation is recommended, not chosen.
+- **Capacity, slowdown and minimum spawn numbers:** capacity 60, 8% per clinging enemy, stop at 13 are proposals; the minimum spawn rate while stopped is not yet proposed.
+- **Top-down interior details still open:** bat arc angles and range, interior-hit feedback while viewing the exterior, camera resolution, combo animation sharing. `Docs/Specs/InteriorTopDown.md` section 8.
 - **Exterior engagement:** with a fully automatic exterior, players may stay inside. Proposed active exterior actions (focus fire, short engine boost, priority target marking, timed resource pickup) are new mechanics and need approval. See `Docs/Roadmap.md`.
 - **Follow-up systems:** endless driving, intermediate stops, resources, facilities, route choice, manual bus steering, bus customization, difficulty levels. Timing and effects require director approval.
