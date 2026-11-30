@@ -8,7 +8,7 @@ Use small reviewable changes. Avoid destructive commands, force pushes, unattend
 MVP first. Art/audio generators require separate tools; text-only agents should output specifications/placeholders, not pretend to have generated assets.
 
 ## Collaboration
-Claude Code writes changes on `claude/...` branches and opens PRs; Codex reviews them. See Docs/Collaboration.md.
+Claude Code writes changes on `claude/...` branches and opens PRs; Codex reviews them. See Docs/Collaboration.md. Milestones and done criteria: Docs/Roadmap.md. Playtest criteria: Docs/Playtest.md.
 
 ## Review guidelines
 - Flag any change that contradicts Docs/GameDesign.md: one-for-one intrusion while interior capacity remains, shared HP damaged only by actual enemy hits, no sealing, 50 interior enemies is a warning not game over, game over at HP <= 0, distance-based arrival (eight minutes at full speed), R restart.

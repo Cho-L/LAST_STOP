@@ -3,7 +3,22 @@
 작성: Art 팀 (텍스트 전용 에이전트), 개정 2026-11-27
 상태: **제안 / 디렉터 검토 대기.** 이 문서는 사양과 생성 프롬프트만 담는다. 실제 이미지는 만들지 않았다. "신규 에셋"으로 적은 파일은 모두 아직 없다.
 
-참조: `AGENTS.md`, `Docs/GameDesign.md`("Director decisions (2026-11-27)"), `Docs/Tasks.md`, `Docs/Teams/Art.md`, `Docs/Media/StyleReference/A_HD_PixelArt_Interior_Mockup.webp`(승인된 스타일 기준), `B_HD_Illustration_Interior_Mockup_rejected.webp`(거절안, 대비용), `Assets/Scripts/LastStopPrototype.cs`, `Assets/Scripts/LastStopBusWheelAnimation.cs`, `Packages/manifest.json`.
+참조: `AGENTS.md`, `Docs/GameDesign.md`(1절 "Approved rules"), `Docs/Tasks.md`, `Docs/Teams/Art.md`, `Docs/Media/StyleReference/A_HD_PixelArt_Interior_Mockup.webp`(승인된 스타일 기준), `B_HD_Illustration_Interior_Mockup_rejected.webp`(거절안, 대비용), `Assets/Scripts/LastStopPrototype.cs`, `Assets/Scripts/LastStopBusWheelAnimation.cs`, `Packages/manifest.json`.
+
+## ★ MVP 아트 범위 (2026-11-30, 먼저 이것만 만든다)
+
+아트 작업이 개발을 막지 않도록 첫 플레이어블(`Docs/Roadmap.md` M2)에는 아래만 만든다. 나머지 에셋과 애니메이션은 이후 단계로 미룬다.
+
+| 에셋 | MVP에 포함 | 나중으로 미룸 |
+|---|---|---|
+| A1 주인공 (서브컬처풍 여성) | 모델 시트 → Idle, Walk, AttackA(1타), Hurt. 5방향 그리기 + 3방향 반전 | AttackB, AttackC(콤보 2·3타) |
+| A2 좀비형 적 1종 | 모델 시트 → Walk, Attack, Hit, Death(D) | Breach(진입 연출), 다른 적 유형 |
+| A3 코어 | Idle, Hit | LowHP, Destroyed, 발광 링 |
+| A5 외부 버스 (노란 버스) | 차체·바퀴 분리 레이어 | 커스터마이징 부품 |
+| A4 내부 타일·소품 | 임시 단색 블록으로 대체 | 탑다운 내부 레이아웃이 확정된 뒤 제작 |
+| A6 지붕 무기 | 기존 그림 또는 임시 블록 | 8방향 스프라이트 |
+
+탑다운 내부의 배치·조작은 `Docs/Specs/InteriorTopDown.md`를 따른다. 그 명세의 레이아웃이 확정되기 전까지 A4는 만들지 않는다.
 
 ### 이번 개정에서 바뀐 것
 

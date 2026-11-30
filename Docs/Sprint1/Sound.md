@@ -87,14 +87,14 @@ S-B 수락 기준:
 
 | 우선순위 | 제안 이벤트 | 트리거 (기존 코드 지점) | 사양 (텍스트) |
 | --- | --- | --- | --- |
-| P0 | `Arrival` | 8분 도착 `EndArrival` (Proto:1518) — 현재 소리 없음 | 1.0~1.5초 밝은 상승 징글(장3도→5도), 버스 브레이크 "칙" 레이어. GameOver와 대비 |
+| P0 | `Arrival` | 도착 `EndArrival` (Proto:1518) — 현재 소리 없음. 다음 버전은 거리 기반 도착(`Docs/GameDesign.md` 1.3) | 1.0~1.5초 밝은 상승 징글(장3도→5도), 버스 브레이크 "칙" 레이어. GameOver와 대비 |
 | P0 | `BreachWarningOff` | 50 이상 → 미만 해제 (Proto:872-875) | 0.2초 하강 2음, BreachWarningOn보다 −3dB |
 | P0 | `BreachWarningLoop` (선택) | `breachWarningActive` 동안 | 1.2초 주기 저음 펄스, 매우 작게(−18dBFS 이하), 피격음과 주파수 분리. 디렉터 승인 필요 |
 | P0 | `HitMultiAccent` | 2장 S-B | 0.12초 저역(90~140Hz) 둔탁한 타격, 2단계/3+단계 |
 | P1 | `LevelUpOpen` | `ShowLevelUp` (Proto:1350) | 0.4초 아르페지오 상승, timeScale 0에서도 재생 |
 | P1 | `LevelUpChoose` | `ChooseLevelUp` (Proto:1393) | 카드별 짧은 확인음 0.15초(공격 / 무기 / 방어 계열 음색 구분) |
 | P1 | `LowHealthEnter` | HP ≤ 30% 진입(현재 코어 색만 변함, Proto:453) | 심장박동형 2타 1회 + 30% 이하 동안 저역 하트비트 루프(작게) |
-| P1 | `ArrivalImminent` | 남은 10초(Proto:1600) | 1초마다 틱, 마지막 3초 피치 상승 |
+| P1 | `ArrivalImminent` | 현재 빌드: 남은 10초(Proto:1600). 다음 버전: 남은 거리 기준(예: 최고 속도로 10초 분량) | 1초마다 틱, 마지막 3초 피치 상승 |
 | P1 | `Restart` | R 입력(Proto:177-180) | 0.15초 버스 시동/벨 |
 | P2 | `EngineLoop` (앰비언스) | 런 내내 | 저역 엔진 험 루프 6~10초, 시점별 필터(내부: 저역 강조·고역 컷) |
 | P2 | `BGM` | 런 내내 | 루프 BGM 1곡, 남은 60초 / 50 경고 시 레이어 추가 |
@@ -158,7 +158,7 @@ Master (0 dB, 리미터 −1 dBFS)
 - [ ] 단일 적 코어 공격: `CoreDamaged`가 0.8초 간격으로 반복, HUD `-7`과 동기.
 - [ ] 플레이어가 막아섬: `PlayerDamaged`로 바뀌고 `CoreDamaged`와 음높이 차이가 귀로 구분됨.
 - [ ] HP 0: `GameOver` 1회, 이후 추가 피격음 없음, R 재시작 후 다시 재생 가능.
-- [ ] 8분 도착: 현재 **무음**임을 기록(누락 큐 `Arrival` 근거).
+- [ ] 도착(현재 빌드는 8분 타이머, 다음 버전은 거리 기반): 현재 **무음**임을 기록(누락 큐 `Arrival` 근거).
 - [ ] 50 도달: `BreachWarningOn` 1회. 49↔50 왕복 시 재진입마다 재생되되 0.35초 안 중복 없음. 해제 시 무음 기록.
 - [ ] 콤보 1·2·3타 음높이 상승이 구분됨, 3타 휩쓸기 명중 시 `MeleeSweepHit` 추가.
 - [ ] 레벨업 오픈/선택: 현재 무음 기록.

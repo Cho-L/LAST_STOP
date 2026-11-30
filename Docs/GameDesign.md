@@ -1,21 +1,77 @@
-# LAST STOP — MVP design baseline
-Genre: 2D bus survival roguelike, Unity 6, C#.
-EXTERIOR: top-down view; the moving bus fires its weapons automatically at approaching enemies. The character fights only inside the bus. The exterior simulation continues while the interior is shown.
-INTERIOR: top-down manual combat inside the bus (director decision 2026-11-27; the current build is still side-view until migrated); enemies breach bus while exterior simulation continues.
-Each exterior enemy touching the bus enters the interior one-for-one while the interior has free capacity (see Director decisions). Player switches views to fight intruders, then returns outside while both simulations continue. There is no sealing mechanic. Interior enemy count 50 is a warning threshold, not an instant defeat.
-Player and visible interior core share one survival HP pool. An interior enemy moves toward the core; if it encounters the player, it attacks the player, otherwise it attacks the core on arrival. Each actual hit damages the shared HP once; enemy count alone causes no damage. Shared HP <= 0 triggers game over. Exact combat balance remains subject to director review.
-The player starts behind the core and can move forward to intercept approaching intruders. Exterior projectiles stop tracking an enemy once it enters the bus.
-Current submission baseline is an eight-minute survival run ending in arrival at the next stop (being changed to distance-based arrival: eight minutes at full bus speed; see Director decisions). HP zero ends the run in defeat, and R restarts after either result. Endless driving, intermediate stops, resources, facilities, route choice, and manual bus steering are planned follow-up systems. Their timing and effects require director approval before implementation. The demo scope is three weapons and two support abilities; the full game targets at least seven weapon techs and combinations that can include five parts. Exact content, progression, and balance remain subject to director review.
-First playable: one exterior arena, one bus interior, one enemy archetype, bus auto attack, manual interior attack, 1:1 intrusion, view switch, shared survival HP, core target and game over, placeholder visuals/audio.
-A playable prototype exists. Its current scene structure, UI, audio, and art require integration review before being marked complete; see Docs/Tasks.md.
+# LAST STOP — Game design baseline
 
-## Director decisions (2026-11-27)
-- Level-up pauses the whole game, including arrival progress. A run can therefore take longer than eight minutes of real time.
-- Camera: both exterior and interior use a top-down view in the style of common Vampire Survivors-like games. The interior migrates from side-view to top-down; movement, attack, enemy pathing to the core and interior art must be redesigned. Detailed interior layout and controls require a planning spec and director review before implementation.
-- The rapid-fire upgrade card ("콩알 연발포") increases fire rate, as its name says, instead of adding damage. Exact values remain subject to balance review.
-- Hit feedback (dealing and taking damage) should feel strong: layered or accented audio for simultaneous hits, plus screen feedback such as shake, flash and hit-stop. Intensity values remain subject to director review.
-- Art style: high-resolution pixel art (option A), chosen over high-resolution 2D illustration for crowd readability and animation cost. Characters target roughly 64-96 px tall and use 8 directions (player and enemies). The player character is a subculture-style (anime-inspired) female character. The bus stays the current yellow bus for now; bus appearance customization is a planned follow-up feature whose timing requires director approval, so bus art should keep body, wheels and roof mounts as separate layers. Enemies are zombie-like creatures, replacing the current skunk-like critter design; exact designs need model-sheet approval. Reference mockup: Docs/Media/StyleReference/A_HD_PixelArt_Interior_Mockup.webp (an AI-generated mood image, not production art). Its interior layout (core in the centre, door at one end, driver at the other, seats along both walls) is a starting point for the top-down interior spec, not an approved layout.
-- Interior enemy detection: each creature type has a detection range; when the player enters it, that interior enemy chases the player. This applies only inside the bus. Exterior enemies always chase the bus. Exact ranges remain subject to balance review.
-- Isolation: enemies block the player's movement, so the player can be surrounded and isolated inside the bus. Surrounding alone causes no damage; only actual hits reduce shared HP. Outside, the bus is isolated through interior capacity and bus slowdown (next item).
-- Interior entry stagger will depend on a future difficulty setting: Easy 2 s, Hard 1 s, the highest ("impossible") 0 s. Other difficulty values and the timing of the difficulty system require director approval; until then the current 0.6 s stays.
-- Interior capacity and bus slowdown: the interior has a capacity above the 50-enemy warning (example value 60). When it is full, exterior enemies that touch the bus cannot enter and cling to the bus instead. The bus slows down in proportion to the number of clinging enemies and stops above a threshold; removing them restores speed. When interior space frees up, clinging enemies enter one-for-one. Clinging and slowdown never reduce shared HP. Arrival becomes distance-based: eight minutes at full speed, later when slowed. Exact capacity, slowdown values and spawn pacing are subject to director review; see Docs/Specs/BusCapacity.md.
+Genre: 2D bus survival roguelike, Unity 6, C#.
+This file has three parts: **approved rules** (director-approved, binding), **current build vs. approved design** (what the code does today), and **open questions and proposals** (not approved). Detailed specs live in `Docs/Specs/`. The release plan lives in `Docs/Roadmap.md`.
+
+---
+
+## 1. Approved rules
+
+### 1.1 Core loop
+- **Exterior:** top-down view. The moving bus fires its weapons automatically at approaching enemies. The character fights only inside the bus. The exterior simulation continues while the interior is shown.
+- **Interior:** top-down manual combat inside the bus (8-direction movement). Enemies breach the bus while the exterior simulation continues. The player switches views to fight intruders, then returns outside while both simulations continue.
+- **Intrusion:** each exterior enemy touching the bus enters the interior one-for-one **while the interior has free capacity**. Capacity is above the 50-enemy warning (example value 60, not final).
+- **Full interior:** when the interior is full, exterior enemies that touch the bus cannot enter and **cling to the bus** instead. The bus slows down in proportion to the number of clinging enemies and stops above a threshold. Removing them restores speed. When interior space frees up, clinging enemies enter one-for-one. See `Docs/Specs/BusCapacity.md`.
+- **No sealing mechanic.** Capacity is a full interior, not a closed door.
+- **50 interior enemies** is a warning threshold, not an instant defeat.
+
+### 1.2 Health and defeat
+- Player and the visible interior core share one survival HP pool.
+- Only actual enemy hits reduce shared HP, once per hit. Enemy count, surrounding, clinging and bus slowdown never reduce HP by themselves.
+- Shared HP <= 0 is defeat. R restarts after defeat or arrival.
+
+### 1.3 Arrival
+- Arrival is **distance-based**: at full bus speed the run reaches the next stop in eight minutes (480 s). A slowed or stopped bus arrives later.
+- Level-up pauses the whole game, including arrival progress, so a run can take longer than eight minutes of real time.
+
+### 1.4 Interior enemies and the player
+- An interior enemy moves toward the core. Each creature type has a **detection range**. When the player enters it, that enemy chases the player; otherwise it attacks the core on arrival. Detection applies only inside the bus. **Exterior enemies always chase the bus.**
+- Enemies **block the player's movement**, so the player can be surrounded and isolated.
+- The player starts behind the core and can move forward to intercept intruders.
+- Exterior projectiles stop tracking an enemy once it enters the bus.
+- **Interior entry stagger** will depend on a future difficulty setting: Easy 2 s, Hard 1 s, highest ("impossible") 0 s. Until the difficulty system exists, the current 0.6 s stays.
+
+### 1.5 Combat feel and upgrades
+- Hit feedback (dealing and taking damage) should feel strong: accented audio for simultaneous hits, plus screen feedback such as shake, flash and hit-stop.
+- The rapid-fire upgrade card ("콩알 연발포") increases fire rate, as its name says, instead of adding damage.
+- Demo scope: three weapons and two support abilities. The full game targets at least seven weapon techs and combinations that can include five parts.
+
+### 1.6 Art direction
+- High-resolution pixel art (chosen over high-resolution 2D illustration for crowd readability and animation cost). Characters roughly 64-96 px tall, 8 directions (5 drawn plus mirroring).
+- Player: subculture-style (anime-inspired) female character.
+- Enemies: zombie-like creatures (replacing the skunk-like critter).
+- Bus: the current yellow bus for now. Bus appearance customization is a planned feature, so bus art keeps body, wheels and roof mounts as separate layers.
+- Reference mood image: `Docs/Media/StyleReference/A_HD_PixelArt_Interior_Mockup.webp` (AI-generated, not production art).
+- Exact designs need model-sheet approval. Art spec: `Docs/Sprint1/Art.md`.
+
+All exact numbers (damage, timings, ranges, capacity, slowdown) remain subject to director review unless a spec marks them approved.
+
+---
+
+## 2. Current build vs. approved design
+
+The playable prototype (Windows build of 2026-11-19) implements the earlier baseline. The following approved changes are **not implemented yet**:
+
+| Area | Current build | Approved design |
+|---|---|---|
+| Interior view | Side-view, left/right movement | Top-down, 8 directions (`Docs/Specs/InteriorTopDown.md`) |
+| Intrusion | Always 1:1, no capacity | 1:1 while capacity remains, clinging when full |
+| Arrival | 480 s timer (`DemoDurationSeconds`, `Assets/Scripts/LastStopPrototype.cs:44`) | Distance-based, slowed by clinging enemies |
+| Enemy targeting | Fixed attack distances, no detection range | Per-creature detection range (interior only) |
+| Player/enemy collision | Pass through | Enemies block the player |
+| Rapid-fire card | +1 damage | Faster fire rate |
+| Art | Downscaled AI images, side-view interior sprites | HD pixel art, 8 directions |
+| Hit feedback | Basic sound and pose | Shake, flash, hit-stop, simultaneous-hit accent |
+
+---
+
+## 3. Open questions and proposals (not approved)
+
+Decide these before or during implementation. Each spec lists its own questions with recommendations.
+
+- **Enemy spawn pacing:** time-based (current) or distance-based with a minimum spawn while stopped (recommended, avoids a slowdown spiral). `Docs/Specs/BusCapacity.md`.
+- **Capacity and slowdown numbers:** capacity 60, 8% per clinging enemy, stop at 13 are proposals.
+- **Top-down interior details:** layout, aiming, attack distances, enemy separation, hit-stop scope, doorway counter-attack. `Docs/Specs/InteriorTopDown.md` section 8.
+- **Simultaneous-hit audio policy:** S-B aggregation is recommended, not chosen.
+- **Exterior engagement:** with a fully automatic exterior, players may stay inside. Proposed active exterior actions (focus fire, short engine boost, priority target marking, timed resource pickup) are new mechanics and need approval. See `Docs/Roadmap.md`.
+- **Follow-up systems:** endless driving, intermediate stops, resources, facilities, route choice, manual bus steering, bus customization, difficulty levels. Timing and effects require director approval.

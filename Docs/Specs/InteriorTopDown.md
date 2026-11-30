@@ -2,7 +2,7 @@
 
 - 작성: 기획 팀, 2026-11-27
 - 상태: **제안.** 이 문서의 레이아웃, 조작, 수치, 적 행동 세부는 모두 감독 승인 전까지 구현하지 않는다. 승인된 규칙은 `Docs/GameDesign.md`에 있는 것뿐이다.
-- 근거 문서: `AGENTS.md`, `Docs/GameDesign.md`("Director decisions (2026-11-27)"), `Docs/Tasks.md`, `Docs/Teams/Planning.md`, `Docs/Sprint1/Planning.md`, `Docs/Sprint1/Art.md`, `Docs/Sprint1/UI.md`, `Docs/Sprint1/Sound.md`, `Docs/Sprint1/Development.md`
+- 근거 문서: `AGENTS.md`, `Docs/GameDesign.md`(1절 "Approved rules"), `Docs/Tasks.md`, `Docs/Teams/Planning.md`, `Docs/Sprint1/Planning.md`, `Docs/Sprint1/Art.md`, `Docs/Sprint1/UI.md`, `Docs/Sprint1/Sound.md`, `Docs/Sprint1/Development.md`
 - 근거 코드: `Assets/Scripts/LastStopPrototype.cs`(이하 `P`), `Assets/Scripts/LastStopSpriteMotion.cs`(이하 `M`), `Assets/Scripts/LastStopContentDefinitions.cs`(이하 `C`). 줄 번호는 2026-11-27 작업 트리 기준이다.
 - 스타일 기준: `Docs/Media/StyleReference/A_HD_PixelArt_Interior_Mockup.webp`. 목업의 배치(가운데 코어, 한쪽 끝 문, 반대쪽 끝 운전석, 양쪽 벽 좌석)는 출발점이며 승인된 배치가 아니다.
 - 범위: 코드 읽기만 했다. Unity 실행, 테스트, 씬·프리팹 열람은 하지 않았다.
