@@ -23,7 +23,7 @@ This file has three parts: **approved rules** (director-approved, binding), **cu
 ### 1.3 Arrival and spawning
 - Arrival is **distance-based**: at full bus speed the run reaches the next stop in eight minutes (480 s). A slowed or stopped bus arrives later.
 - Level-up pauses the whole game, including arrival progress, so a run can take longer than eight minutes of real time.
-- Enemy spawning follows travel progress (distance), with a minimum spawn rate while the bus is stopped. Exact rates remain subject to review.
+- Enemy spawning follows travel progress (distance), with a minimum spawn rate while the bus is stopped (starting value: 30% of the normal rate, approved 2026-11-30). Exact rates remain subject to playtest tuning.
 
 ### 1.4 Interior enemies and the player
 - An interior enemy moves toward the core. Each creature type has a **detection range**. When the player enters it, that enemy chases the player; otherwise it attacks the core on arrival. Detection applies only inside the bus. **Exterior enemies always chase the bus.**
@@ -38,7 +38,7 @@ This file has three parts: **approved rules** (director-approved, binding), **cu
 - Enemies separate softly so they do not stack (target: about 10 can attack the core at once).
 - Attack distances use body size (player 0.75, core edge 0.35); exact values remain tunable.
 - The doorway counter-attack on staggered entering enemies stays.
-- Bat arcs: 120° for strikes 1 and 2, 180° for strike 3; ranges stay 1.35 / 1.55 / 2.0.
+- Bat arcs: 120° for strikes 1 and 2, 180° for strike 3; ranges stay 1.35 / 1.55 / 2.0. Strike 1 adds a 0.15 knockback. Strike 2 reuses the strike-1 animation mirrored; only strike 3 has its own animation.
 - While the player views the exterior, interior hits show an edge vignette, sound and the red action bar; the exterior camera does not shake.
 - Camera: 960x540 virtual resolution, PPU 48, orthographic size 5.625.
 
@@ -80,7 +80,6 @@ The playable prototype (Windows build of 2026-11-19) implements the earlier base
 
 Decide these before or during implementation. Each spec lists its own questions with recommendations.
 
-- **Minimum spawn rate while stopped:** not yet proposed. Capacity 60 and 8% slowdown per clinging enemy (stop at 13) are approved starting values (2026-11-30).
-- **Top-down interior details still open:** first-strike knockback, combo animation sharing. `Docs/Specs/InteriorTopDown.md` section 8.
+- **Capacity and difficulty:** whether capacity varies by difficulty is deferred until the difficulty system is designed.
 - **Exterior engagement:** with a fully automatic exterior, players may stay inside. Proposed active exterior actions (focus fire, short engine boost, priority target marking, timed resource pickup) are new mechanics and need approval. See `Docs/Roadmap.md`.
 - **Follow-up systems:** endless driving, intermediate stops, resources, facilities, route choice, manual bus steering, bus customization, difficulty levels. Timing and effects require director approval.
