@@ -26,20 +26,22 @@ CHARS = {
     # cell, character height (art px), feet baseline y, chroma key, palette size
     "Player": dict(cell=128, height=80, base=104, key=(255, 0, 255), colors=32,
                    model="Player_ModelSheet_v1.webp"),
-    "Zombie": dict(cell=96, height=72, base=84, key=(0, 255, 0), colors=24,
+    # cell 128 (not 96, same as player) so raised and lunging arms in Attack are not clipped (proposal, pending director review)
+    "Zombie": dict(cell=128, height=72, base=112, key=(0, 255, 0), colors=24,
                    model="Zombie_ModelSheet_v2.webp"),
 }
 
-# action: frames, fps, per-direction file, align ("frame" = re-centre every frame, "sheet" = keep source motion)
+# action: frames, fps, per-direction file, align ("frame" = centre the torso every frame,
+#         "feet" = keep the planted feet at the same x every frame, used where the feet do not move)
 ACTIONS = {
     ("Player", "Walk"):    dict(frames=6, fps=10, align="frame", files={"D": "Player_Walk_D_v2", "DR": "Player_Walk_DR_v1", "R": "Player_Walk_R_v1", "UR": "Player_Walk_UR_v1", "U": "Player_Walk_U_v1"}),
     ("Player", "Idle"):    dict(frames=4, fps=6, align="frame", files={"D": "Player_Idle_D_v1", "DR": "Player_Idle_DR_v1", "R": "Player_Idle_R_v1", "UR": "Player_Idle_UR_v1", "U": "Player_Idle_U_v1"}),
-    ("Player", "AttackA"): dict(frames=3, fps=12, align="sheet", files={"D": "Player_AttackA_D_v2", "DR": "Player_AttackA_DR_v1", "R": "Player_AttackA_R_v1", "UR": "Player_AttackA_UR_v1", "U": "Player_AttackA_U_v2"}),
-    ("Player", "Hurt"):    dict(frames=2, fps=8, align="sheet", files={"D": "Player_Hurt_D_v1", "DR": "Player_Hurt_DR_v1", "R": "Player_Hurt_R_v1", "UR": "Player_Hurt_UR_v1", "U": "Player_Hurt_U_v1"}),
+    ("Player", "AttackA"): dict(frames=3, fps=12, align="feet", files={"D": "Player_AttackA_D_v2", "DR": "Player_AttackA_DR_v1", "R": "Player_AttackA_R_v1", "UR": "Player_AttackA_UR_v1", "U": "Player_AttackA_U_v2"}),
+    ("Player", "Hurt"):    dict(frames=2, fps=8, align="feet", files={"D": "Player_Hurt_D_v1", "DR": "Player_Hurt_DR_v1", "R": "Player_Hurt_R_v1", "UR": "Player_Hurt_UR_v1", "U": "Player_Hurt_U_v1"}),
     ("Zombie", "Walk"):    dict(frames=6, fps=8, align="frame", files={"D": "Zombie_Walk_D_v1", "DR": "Zombie_Walk_DR_v1", "R": "Zombie_Walk_R_v1", "UR": "Zombie_Walk_UR_v1", "U": "Zombie_Walk_U_v1"}),
-    ("Zombie", "Attack"):  dict(frames=4, fps=8, align="sheet", files={"D": "Zombie_Attack_D_v1", "DR": "Zombie_Attack_DR_v1", "R": "Zombie_Attack_R_v1", "UR": "Zombie_Attack_UR_v1", "U": "Zombie_Attack_U_v1"}),
-    ("Zombie", "Hit"):     dict(frames=2, fps=8, align="sheet", files={"D": "Zombie_Hit_D_v1", "DR": "Zombie_Hit_DR_v1", "R": "Zombie_Hit_R_v1", "UR": "Zombie_Hit_UR_v1", "U": "Zombie_Hit_U_v2"}),
-    ("Zombie", "Death"):   dict(frames=6, fps=10, align="sheet", scale_from_first=True, files={"D": "Zombie_Death_D_v1"}),
+    ("Zombie", "Attack"):  dict(frames=4, fps=8, align="feet", files={"D": "Zombie_Attack_D_v1", "DR": "Zombie_Attack_DR_v1", "R": "Zombie_Attack_R_v1", "UR": "Zombie_Attack_UR_v1", "U": "Zombie_Attack_U_v1"}),
+    ("Zombie", "Hit"):     dict(frames=2, fps=8, align="feet", files={"D": "Zombie_Hit_D_v1", "DR": "Zombie_Hit_DR_v1", "R": "Zombie_Hit_R_v1", "UR": "Zombie_Hit_UR_v1", "U": "Zombie_Hit_U_v2"}),
+    ("Zombie", "Death"):   dict(frames=6, fps=10, align="feet", scale_from_first=True, files={"D": "Zombie_Death_D_v1"}),
 }
 
 
@@ -148,17 +150,15 @@ def process_sheet(char, action, cfg, pal, report):
             band = m[int(h * 0.3): int(h * 0.6)]
             xs = np.nonzero(band.any(0))[0]
             return (xs.min() + xs.max()) / 2 if len(xs) else m.shape[1] / 2
-        if cfg["align"] == "sheet":
-            # one offset for the whole row: keeps the source's in-place motion
-            src_x = [x0 * scale for (_, _, x0) in small_frames]
-            cx0 = torso_cx(small_frames[0][1])
+        def feet_cx(m):
+            ys, xs = np.nonzero(m)
+            low = xs[ys >= ys.max() - 6]
+            return (low.min() + low.max()) / 2
         for i, (s_rgb, s_m, x0) in enumerate(small_frames):
             if cfg["align"] == "frame":
                 px = int(round(c["cell"] / 2 - torso_cx(s_m)))
             else:
-                frame_local = (boxes[i][0] - (i * (rgb.shape[1] / cfg["frames"]))) * scale
-                frame0_local = (boxes[0][0] - 0) * scale
-                px = int(round(c["cell"] / 2 - cx0 + (frame_local - frame0_local)))
+                px = int(round(c["cell"] / 2 - feet_cx(s_m)))
             py = c["base"] - s_m.shape[0]
             cell = np.zeros((c["cell"], c["cell"], 4), np.uint8)
             h, w = s_m.shape
