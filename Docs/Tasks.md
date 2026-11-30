@@ -15,14 +15,15 @@ Milestones are defined in `Docs/Roadmap.md`. Past verification records (side-vie
 - TODO - Producer: first playtest against `Docs/Playtest.md` once the top-down interior is playable.
 
 ## Waiting on director decisions
-- REVIEW - Top-down interior spec: questions 1-5, 7, 8, 10 and 12 decided (2026-11-27/30); 6, 9 and 11 open (`Docs/Specs/InteriorTopDown.md` section 8).
-- REVIEW - Bus capacity spec: direction and distance-based spawning approved; capacity, slowdown and minimum spawn values open (`Docs/Specs/BusCapacity.md` section 5).
+- REVIEW - Top-down interior spec: all 12 questions decided (2026-11-27/30); first-strike knockback and combo animation sharing still open (`Docs/Specs/InteriorTopDown.md` section 8).
+- REVIEW - Bus capacity spec: direction, distance-based spawning, capacity 60 and 8% slowdown approved; minimum spawn value and capacity-difficulty link open (`Docs/Specs/BusCapacity.md` section 5).
 - REVIEW - Art spec: open questions at the end of `Docs/Sprint1/Art.md`; MVP asset scope at its top.
 - TODO - Planning: proposal for exterior engagement (why players should look outside); see `Docs/Roadmap.md` proposals.
 - TODO - Planning: difficulty system proposal (entry stagger values already set); timing needs approval.
 
 ## Art and audio (needs image or audio tools, not text-only agents)
-- TODO - Art: model sheets for the player and the zombie-like enemy, then MVP animation rows (`Docs/Sprint1/Art.md`).
+- DONE - Art: player and zombie model sheets approved 2026-11-30 (`Docs/Media/ModelSheets/`).
+- TODO - Art: MVP animation rows (Idle, Walk, AttackA, Hurt / Walk, Attack, Hit, Death) from the approved sheets (`Docs/Sprint1/Art.md`).
 - BLOCKED - Roof weapon art: earlier 4-direction side-view concept failed review; respecified as 8-direction top-down in `Docs/Sprint1/Art.md` A6.
 - TODO - Sound: arrival cue and isolated game-audio listening check (`Docs/Sprint1/Sound.md`).
 
