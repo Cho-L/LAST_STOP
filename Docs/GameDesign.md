@@ -10,7 +10,7 @@ This file has three parts: **approved rules** (director-approved, binding), **cu
 ### 1.1 Core loop
 - **Exterior:** top-down view. The moving bus fires its weapons automatically at approaching enemies. The character fights only inside the bus. The exterior simulation continues while the interior is shown.
 - **Interior:** top-down manual combat inside the bus (8-direction movement). Enemies breach the bus while the exterior simulation continues. The player switches views to fight intruders, then returns outside while both simulations continue.
-- **Intrusion:** each exterior enemy touching the bus enters the interior one-for-one **while the interior has free capacity**. Capacity is above the 50-enemy warning (example value 60, not final).
+- **Intrusion:** each exterior enemy touching the bus enters the interior one-for-one **while the interior has free capacity**. Capacity starts at 60, above the 50-enemy warning (approved starting value 2026-11-30, tunable after playtests).
 - **Full interior:** when the interior is full, exterior enemies that touch the bus cannot enter and **cling to the bus** instead. The bus slows down in proportion to the number of clinging enemies and stops above a threshold. Removing them restores speed. When interior space frees up, clinging enemies enter one-for-one. See `Docs/Specs/BusCapacity.md`.
 - **No sealing mechanic.** Capacity is a full interior, not a closed door.
 - **50 interior enemies** is a warning threshold, not an instant defeat.
@@ -38,6 +38,9 @@ This file has three parts: **approved rules** (director-approved, binding), **cu
 - Enemies separate softly so they do not stack (target: about 10 can attack the core at once).
 - Attack distances use body size (player 0.75, core edge 0.35); exact values remain tunable.
 - The doorway counter-attack on staggered entering enemies stays.
+- Bat arcs: 120° for strikes 1 and 2, 180° for strike 3; ranges stay 1.35 / 1.55 / 2.0.
+- While the player views the exterior, interior hits show an edge vignette, sound and the red action bar; the exterior camera does not shake.
+- Camera: 960x540 virtual resolution, PPU 48, orthographic size 5.625.
 
 ### 1.5 Combat feel and upgrades
 - Hit feedback (dealing and taking damage) should feel strong: accented audio for simultaneous hits, plus screen feedback such as shake, flash and hit-stop. Simultaneous hits use the S-B aggregated accent (0.35 s window). Global hit-stop only on the third combo strike and when the player is hit (it also pauses arrival progress and the exterior); other hits use local hit-stop.
@@ -50,7 +53,7 @@ This file has three parts: **approved rules** (director-approved, binding), **cu
 - Enemies: zombie-like creatures (replacing the skunk-like critter).
 - Bus: the current yellow bus for now. Bus appearance customization is a planned feature, so bus art keeps body, wheels and roof mounts as separate layers.
 - Reference mood image: `Docs/Media/StyleReference/A_HD_PixelArt_Interior_Mockup.webp` (AI-generated, not production art).
-- Exact designs need model-sheet approval. Art spec: `Docs/Sprint1/Art.md`.
+- Approved model sheets (2026-11-30): `Docs/Media/ModelSheets/Player_ModelSheet_v1.webp`, `Docs/Media/ModelSheets/Zombie_ModelSheet_v2.webp` (AI-generated design references; production sprites still need cleanup). Art spec: `Docs/Sprint1/Art.md`.
 
 All exact numbers (damage, timings, ranges, capacity, slowdown) remain subject to director review unless a spec marks them approved.
 
@@ -77,7 +80,7 @@ The playable prototype (Windows build of 2026-11-19) implements the earlier base
 
 Decide these before or during implementation. Each spec lists its own questions with recommendations.
 
-- **Capacity, slowdown and minimum spawn numbers:** capacity 60, 8% per clinging enemy, stop at 13 are proposals; the minimum spawn rate while stopped is not yet proposed.
-- **Top-down interior details still open:** bat arc angles and range, interior-hit feedback while viewing the exterior, camera resolution, combo animation sharing. `Docs/Specs/InteriorTopDown.md` section 8.
+- **Minimum spawn rate while stopped:** not yet proposed. Capacity 60 and 8% slowdown per clinging enemy (stop at 13) are approved starting values (2026-11-30).
+- **Top-down interior details still open:** first-strike knockback, combo animation sharing. `Docs/Specs/InteriorTopDown.md` section 8.
 - **Exterior engagement:** with a fully automatic exterior, players may stay inside. Proposed active exterior actions (focus fire, short engine boost, priority target marking, timed resource pickup) are new mechanics and need approval. See `Docs/Roadmap.md`.
 - **Follow-up systems:** endless driving, intermediate stops, resources, facilities, route choice, manual bus steering, bus customization, difficulty levels. Timing and effects require director approval.

@@ -11,8 +11,8 @@
 
 | 에셋 | MVP에 포함 | 나중으로 미룸 |
 |---|---|---|
-| A1 주인공 (서브컬처풍 여성) | 모델 시트 → Idle, Walk, AttackA(1타), Hurt. 5방향 그리기 + 3방향 반전 | AttackB, AttackC(콤보 2·3타) |
-| A2 좀비형 적 1종 | 모델 시트 → Walk, Attack, Hit, Death(D) | Breach(진입 연출), 다른 적 유형 |
+| A1 주인공 (서브컬처풍 여성) | **모델 시트 승인됨** (`Docs/Media/ModelSheets/Player_ModelSheet_v1.webp`) → Idle, Walk, AttackA(1타), Hurt. 5방향 그리기 + 3방향 반전 | AttackB, AttackC(콤보 2·3타) |
+| A2 좀비형 적 1종 | **모델 시트 승인됨** (`Docs/Media/ModelSheets/Zombie_ModelSheet_v2.webp`, 정수리 맨살은 후처리 때 피부색으로) → Walk, Attack, Hit, Death(D) | Breach(진입 연출), 다른 적 유형 |
 | A3 코어 | Idle, Hit | LowHP, Destroyed, 발광 링 |
 | A5 외부 버스 (노란 버스) | 차체·바퀴 분리 레이어 | 커스터마이징 부품 |
 | A4 내부 타일·소품 | 임시 단색 블록으로 대체 | 탑다운 내부 레이아웃이 확정된 뒤 제작 |
