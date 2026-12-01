@@ -41,6 +41,7 @@ This file has three parts: **approved rules** (director-approved, binding), **cu
 - Bat arcs: 120° for strikes 1 and 2, 180° for strike 3; ranges stay 1.35 / 1.55 / 2.0. Strike 1 adds a 0.15 knockback. Strike 2 reuses the strike-1 animation mirrored; only strike 3 has its own animation.
 - While the player views the exterior, interior hits show an edge vignette, sound and the red action bar; the exterior camera does not shake.
 - Camera: 960x540 virtual resolution, PPU 48, orthographic size 5.625.
+- PR-2 details (2026-12-01): placeholder colour blocks until the interior art arrives; until PR-3 enemies walk straight from the door to the core; the sweep hits the nearest three; body radii player 0.35 / enemy 0.30 and core footprint 0.85 x 0.45 (tunable); move speed stays 5; after a level-up closes, Space must be released once before the next swing.
 
 ### 1.5 Combat feel and upgrades
 - Hit feedback (dealing and taking damage) should feel strong: accented audio for simultaneous hits, plus screen feedback such as shake, flash and hit-stop. Simultaneous hits use the S-B aggregated accent (0.35 s window). Global hit-stop only on the third combo strike and when the player is hit (it also pauses arrival progress and the exterior); other hits use local hit-stop.
@@ -65,7 +66,7 @@ The playable prototype (Windows build of 2026-11-19) implements the earlier base
 
 | Area | Current build | Approved design |
 |---|---|---|
-| Interior view | Side-view, left/right movement | Top-down, 8 directions (`Docs/Specs/InteriorTopDown.md`) |
+| Interior view | Side-view, left/right movement. **In review (top-down PR-2):** layout A blocks, 8-way movement, bat arcs; camera 5.625 and art still pending | Top-down, 8 directions (`Docs/Specs/InteriorTopDown.md`) |
 | Intrusion | Always 1:1, no capacity | 1:1 while capacity remains, clinging when full |
 | Arrival | 480 s timer (`DemoDurationSeconds`, `Assets/Scripts/LastStopPrototype.cs:44`) | Distance-based, slowed by clinging enemies |
 | Enemy targeting | Fixed attack distances, no detection range | Per-creature detection range (interior only) |

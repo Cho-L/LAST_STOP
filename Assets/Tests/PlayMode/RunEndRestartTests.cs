@@ -96,6 +96,9 @@ namespace LastStop.Tests
             Assert.AreEqual(1, Game.RunState.Level);
             Assert.AreEqual(0f, Game.RunState.Experience);
             Assert.AreEqual(0, Game.InteriorEnemies.Count);
+            Assert.AreEqual(LastStopInteriorLayout.PlayerStart, Game.PlayerLocal, "the player starts at the layout start again");
+            Assert.AreEqual(LastStopInteriorLayout.CorePosition, (Vector2)Game.InteriorCore.localPosition);
+            Assert.IsFalse(Game.AttackNeedsRelease, "no attack lock carries over into a new run");
         }
     }
 }

@@ -8,9 +8,10 @@ Milestones are defined in `Docs/Roadmap.md`. Past verification records (side-vie
 - TODO - Development: test foundation PR-3 (optional, needs approval): rule-logic refactor plus EditMode tests (`Docs/Sprint1/Development.md` section 4).
 
 ## Next — M1 core system rework (`Docs/Roadmap.md`)
-- IN PROGRESS - Development: top-down interior in small PRs (PR-0 to PR-7 in `Docs/Specs/InteriorTopDown.md`). PR-0 (baseline tests) done via PR #15 and #16. PR-1 (interior layout and judgment constants in `LastStopInteriorLayout`, values unchanged) in REVIEW.
+- IN PROGRESS - Development: top-down interior in small PRs (PR-0 to PR-7 in `Docs/Specs/InteriorTopDown.md`). PR-0 (baseline tests) done via PR #15 and #16. PR-1 (constants in `LastStopInteriorLayout`) merged in PR #17. PR-2 (layout A blocks, 8-way movement, bat arcs, aim snap, vector knockback, Space-release rule; decisions 2026-12-01 in InteriorTopDown section 8 item 13) in REVIEW.
 - TODO - Development: interior capacity, clinging, bus slowdown and distance-based arrival (`Docs/Specs/BusCapacity.md`).
 - TODO - Development/Sound: stronger hit feedback (shake, flash, hit-stop, simultaneous-hit accent).
+- TODO - UI: the intrusion hint ("Tab으로 내부를 확인하고 Space로 막으세요", `LastStopPrototype.cs`) has no movement hint, and the left loadout panel covers part of the door in layout A (InteriorTopDown 2.5). Needs UI copy and placement.
 - TODO - Producer: first playtest against `Docs/Playtest.md` once the top-down interior is playable.
 
 ## Waiting on director decisions
