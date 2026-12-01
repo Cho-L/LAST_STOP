@@ -18,7 +18,7 @@ namespace LastStop.Tests
             Game.SpawnInterior(CoreOnlyPosition);
             var samples = new List<float>();
 
-            yield return RecordHealth(FramesFor(PrototypeProbe.EnemyAttackInterval), samples);
+            yield return WaitForSharedHealthDrop(samples);
 
             Assert.Less(Game.RunState.SharedHealth, 100f);
             Assert.AreEqual(1, HitFrames(samples, 100f).Count, "HP drops once for one hit");
@@ -113,7 +113,7 @@ namespace LastStop.Tests
             Game.SpawnInterior(CoreOnlyPosition);
             var samples = new List<float>();
 
-            yield return RecordHealth(FramesFor(PrototypeProbe.EnemyAttackInterval), samples);
+            yield return WaitForSharedHealthDrop(samples);
 
             // Each hit counts once: two hit cues in one frame, and the HP drop equals the damage
             // reported for both hits together (the exact per-hit value is T10b, Tuning).
@@ -128,7 +128,7 @@ namespace LastStop.Tests
             Game.RunState.SharedHealth = 1f; // less than any hit
             Game.SpawnInterior(CoreOnlyPosition);
 
-            yield return Frames(FramesFor(PrototypeProbe.EnemyAttackInterval));
+            yield return WaitForSharedHealthDrop(null);
 
             Assert.AreEqual(0f, Game.RunState.SharedHealth);
             Assert.AreEqual(1f, Game.HitFeedbackDamage, "only the remaining 1 HP is reported as damage");
@@ -140,7 +140,7 @@ namespace LastStop.Tests
             Game.RunState.SharedHealth = 1f; // any hit reaches 0
             Game.SpawnInterior(CoreOnlyPosition);
 
-            yield return Frames(FramesFor(PrototypeProbe.EnemyAttackInterval));
+            yield return WaitForSharedHealthDrop(null);
 
             Assert.IsTrue(Game.GameOver);
             Assert.IsTrue(Game.RunState.IsGameOver);
@@ -155,12 +155,12 @@ namespace LastStop.Tests
             Game.RunState.SharedHealth = 1f;
             var attacker = Game.SpawnInterior(CoreOnlyPosition);
             var outside = Game.SpawnExterior(Game.ExteriorBus.position + new Vector3(6f, 0f, 0f));
-            yield return Frames(FramesFor(PrototypeProbe.EnemyAttackInterval));
+            yield return WaitForSharedHealthDrop(null);
             Assert.IsTrue(Game.GameOver);
 
             // Give the pool HP again so a hit would be visible, then try every damage path.
             Game.RunState.SharedHealth = 50f;
-            attacker.DamageTimer = PrototypeProbe.EnemyAttackInterval;
+            attacker.DamageTimer = 1000f; // past any attack interval
             Game.DamageSharedHealth(attacker, false);
             var outsideHealth = outside.Health;
             Game.DamageEnemy(outside, 1f);

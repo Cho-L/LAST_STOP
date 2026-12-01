@@ -122,7 +122,7 @@ namespace LastStop.Tests
 
             Game.SetView(true);
             Assert.IsTrue(Game.ShowingInterior);
-            yield return Frames(FramesFor(PrototypeProbe.EnemyAttackInterval));
+            yield return WaitForSharedHealthDrop(null);
 
             Assert.Less(outside.Transform.position.x, startX, "exterior enemies keep moving");
             Assert.Greater(Game.ArrivalProgress, progress, "arrival progress keeps running");
@@ -131,7 +131,7 @@ namespace LastStop.Tests
 
             Game.SetView(false);
             var health = Game.RunState.SharedHealth;
-            yield return Frames(FramesFor(PrototypeProbe.EnemyAttackInterval));
+            yield return WaitForSharedHealthDrop(null);
             Assert.Less(Game.RunState.SharedHealth, health, "interior attacks continue while the exterior is shown");
         }
     }

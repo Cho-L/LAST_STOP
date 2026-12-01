@@ -131,6 +131,24 @@ namespace LastStop.Tests
             }
         }
 
+        /// <summary>
+        /// For Rule tests: advances frames until shared HP drops, independent of the (tunable) attack
+        /// interval. Fails after <paramref name="maxSeconds"/>. Records HP after each frame.
+        /// </summary>
+        protected IEnumerator WaitForSharedHealthDrop(List<float> samples, float maxSeconds = 10f)
+        {
+            var start = Game.RunState.SharedHealth;
+            var maxFrames = FramesFor(maxSeconds);
+            for (var frame = 0; frame < maxFrames; frame++)
+            {
+                yield return null;
+                samples?.Add(Game.RunState.SharedHealth);
+                if (Game.RunState.SharedHealth < start) yield break;
+            }
+
+            Assert.Fail($"shared HP did not drop within {maxSeconds} s");
+        }
+
         /// <summary>Fills experience to exactly the requirement and opens the level-up through the game's own check.</summary>
         protected void OpenLevelUp()
         {
