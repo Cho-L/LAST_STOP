@@ -235,7 +235,7 @@ Assets/Tests/PlayMode/LastStop.Tests.PlayMode.asmdef  (신규)
 | T23 | 480초 도착 (현재 빌드 기준. 다음 버전은 거리 기반으로 바뀜: `Docs/Specs/InteriorTopDown.md` 6절 T23, `Docs/Specs/BusCapacity.md`) | PlayMode 리플렉션 / EditMode | A/B | `runElapsedSeconds = 479.99` → 1프레임 → `gameOver == true`, HP 0 아님(도착) |
 | T24 | 재시작 상태 초기화 | PlayMode | A | `SampleScene` 로드 → HP·적·레벨 변경 → `gameOver` 후 `Restart` 호출 → 한 프레임 대기 → 프로토타입 1개, HP 100/100, 레벨 1, 내외부 적 수 초기값, `timeScale == 1`, 외부 시점 |
 | T25 | 재시작 시 오디오 GameOver 재생 가능 | PlayMode | A | 재시작 후 `gameOverPlayed` 리셋 확인(`LastStopAudio` 리플렉션) |
-| T26 | 스모크: 부트스트랩 1개, 300프레임 예외 없음 | PlayMode | A | `LogAssert.NoUnexpectedReceived()` |
+| T26 | 스모크: 부트스트랩 1개, 300프레임 예외 없음 | PlayMode | A | 오류 로그·예외는 Test Framework 기본 동작으로 실패 처리(`LogAssert.NoUnexpectedReceived()`는 QA 로그까지 실패 처리하므로 쓰지 않음) |
 | T27 | 오디오 계약 | EditMode | A | Edit 모드 `TryPlay` → `CueRequested` 1회, 예외 없음 |
 
 PlayMode 공통 규칙:

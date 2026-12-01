@@ -15,6 +15,7 @@ namespace LastStop.Tests
         public IEnumerator SetUp()
         {
             Time.timeScale = 1f;
+            Time.captureDeltaTime = 0f;
             yield return SceneManager.LoadSceneAsync(GameScene, LoadSceneMode.Single);
         }
 
@@ -24,6 +25,7 @@ namespace LastStop.Tests
             foreach (var prototype in Object.FindObjectsByType<LastStopPrototype>(FindObjectsSortMode.None))
                 Object.Destroy(prototype.gameObject);
             Time.timeScale = 1f;
+            Time.captureDeltaTime = 0f;
             yield return null;
         }
 
