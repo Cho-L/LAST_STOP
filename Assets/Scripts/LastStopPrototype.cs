@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using Layout = LastStop.LastStopInteriorLayout;
 
 namespace LastStop
 {
@@ -40,7 +41,6 @@ namespace LastStop
     {
         private static Font uiFont;
         private const int BreachWarningThreshold = 50;
-        private const float InteriorWorldOffsetX = 100f;
         private const float DemoDurationSeconds = 480f;
         private const float ExteriorAttackInterval = 0.55f;
         // Director-approved 2026-11-30: each rapid-fire pick adds +50% of the base fire rate (tune after playtest).
@@ -269,10 +269,10 @@ namespace LastStop
 
         private void ConfigureWorldRendering()
         {
-            interiorRoot.position = new Vector3(InteriorWorldOffsetX, 0f, 0f);
+            interiorRoot.position = new Vector3(Layout.WorldOffsetX, 0f, 0f);
             exteriorCamera.cullingMask = ~0;
             interiorCamera.cullingMask = ~0;
-            interiorCamera.transform.position = new Vector3(InteriorWorldOffsetX, 0f, -10f);
+            interiorCamera.transform.position = new Vector3(Layout.WorldOffsetX, 0f, -10f);
         }
 
         private void LoadArtSprites()
@@ -438,11 +438,11 @@ namespace LastStop
                 CreateBlock("Bus Ceiling", interiorRoot, new Vector2(0f, 2.35f), new Vector2(15.5f, 0.32f), new Color(0.34f, 0.27f, 0.17f), -1);
                 CreateBlock("Driver Cabin", interiorRoot, new Vector2(6.4f, -0.45f), new Vector2(0.65f, 3.8f), new Color(0.20f, 0.24f, 0.32f), 0);
             }
-            interiorPlayer = CreateBlock("Interior Player", interiorRoot, new Vector2(5.8f, -1.55f), new Vector2(0.70f, 0.90f), Color.white, 2, LastStopContentCatalog.RookieGuard.InteriorSprite);
+            interiorPlayer = CreateBlock("Interior Player", interiorRoot, Layout.PlayerStart, new Vector2(0.70f, 0.90f), Color.white, 2, LastStopContentCatalog.RookieGuard.InteriorSprite);
             ConfigureInteriorSwing();
             interiorCore = new GameObject("Interior Core").transform;
             interiorCore.SetParent(interiorRoot, false);
-            interiorCore.localPosition = new Vector3(4.75f, -1.45f, 0f);
+            interiorCore.localPosition = Layout.CorePosition;
             coreVisual = CreateBlock("Core Visual", interiorCore, Vector2.zero, new Vector2(0.96f, 1.05f), Color.white, 3, "LastStop_InteriorCore_v1");
             coreVisualRenderer = coreVisual.GetComponent<SpriteRenderer>();
             coreVisualBaseScale = coreVisual.localScale;
@@ -761,7 +761,7 @@ namespace LastStop
             enemy.Transform.position = Vector3.MoveTowards(enemy.Transform.position, target,
                 deltaTime * LastStopContentCatalog.Rusher.ExteriorSpeed * speedMultiplier);
             var remaining = target - enemy.Transform.position;
-            if (Mathf.Abs(remaining.x) < 2.15f && Mathf.Abs(remaining.y) < 0.85f)
+            if (Mathf.Abs(remaining.x) < Layout.BusContactHalfWidth && Mathf.Abs(remaining.y) < Layout.BusContactHalfHeight)
             {
                 TransferEnemyInside(enemy, exteriorIndex);
             }
@@ -783,9 +783,9 @@ namespace LastStop
             PlayFeedbackTone(185f, 0.18f);
             enemy.Transform.name = "Interior Enemy";
             enemy.Transform.SetParent(interiorRoot, false);
-            enemy.Transform.localPosition = new Vector3(-5.75f, -1.55f, 0f);
+            enemy.Transform.localPosition = Layout.DoorEntry;
             SeparateInteriorEnemyVisual(enemy.Transform);
-            enemy.DoorwayStaggerTimer = 0.6f;
+            enemy.DoorwayStaggerTimer = Layout.DoorwayStaggerSeconds;
             var entryFloor = enemy.Transform.localPosition + new Vector3(0f, -0.30f, 0f);
             SpawnFeedback(interiorRoot, entryFloor, new Vector2(0.42f, 0.14f),
                 new Color(1f, 0.78f, 0.25f, 0.65f), 0.14f, "Vfx_Hit");
@@ -846,8 +846,8 @@ namespace LastStop
                 breaches++;
                 enemy.DoorwayStaggerTimer = Mathf.Max(0f, enemy.DoorwayStaggerTimer - Time.deltaTime);
                 if (enemy.DoorwayStaggerTimer > 0f) continue;
-                var playerInReach = Vector2.Distance(enemy.Transform.position, interiorPlayer.position) <= 0.58f;
-                var coreInReach = Vector2.Distance(enemy.Transform.position, interiorCore.position) <= 0.70f;
+                var playerInReach = Vector2.Distance(enemy.Transform.position, interiorPlayer.position) <= Layout.EnemyPlayerReach;
+                var coreInReach = Vector2.Distance(enemy.Transform.position, interiorCore.position) <= Layout.EnemyCoreReach;
                 var attackTarget = playerInReach ? InteriorAttackTarget.Player
                     : coreInReach ? InteriorAttackTarget.Core : InteriorAttackTarget.None;
                 if (enemy.CurrentAttackTarget != attackTarget)
@@ -900,7 +900,7 @@ namespace LastStop
             }
 
             localPosition += (Vector3)(new Vector2(movement.x, 0f) * LastStopContentCatalog.RookieGuard.MoveSpeed * Time.deltaTime);
-            localPosition = new Vector3(Mathf.Clamp(localPosition.x, -5.8f, 5.8f), -1.55f, 0f);
+            localPosition = new Vector3(Mathf.Clamp(localPosition.x, Layout.PlayerMinX, Layout.PlayerMaxX), Layout.PlayerLaneY, 0f);
             interiorPlayer.localPosition = localPosition;
             if (!playtestMovementLogged && !Mathf.Approximately(previousX, localPosition.x))
             {
@@ -910,7 +910,7 @@ namespace LastStop
 
             interiorAttackTimer += Time.deltaTime;
             if (flameSkewerUnlocked)
-                flameAttackTimer = Mathf.Min(0.7f, flameAttackTimer + Time.deltaTime);
+                flameAttackTimer = Mathf.Min(Layout.FlameSkewerReadySeconds, flameAttackTimer + Time.deltaTime);
             if (Keyboard.current != null && Keyboard.current.spaceKey.isPressed && interiorAttackTimer >= InteriorAttackInterval)
             {
                 interiorAttackTimer = 0f;
@@ -929,9 +929,9 @@ namespace LastStop
                 }
                 else
                 {
-                    var range = interiorComboStep == 1 ? 1.35f : 1.55f;
-                    var knockback = interiorComboStep == 2 ? 0.25f : 0f;
-                    DamageNearestInFacing(interiorEnemies, interiorPlayer.position, range, 1f, knockback);
+                    var range = interiorComboStep == 1 ? Layout.StrikeOneRange : Layout.StrikeTwoRange;
+                    var knockback = interiorComboStep == 2 ? Layout.StrikeTwoKnockback : 0f;
+                    DamageNearestInFacing(interiorEnemies, interiorPlayer.position, range, Layout.StrikeDamage, knockback);
                 }
                 TryFlameSkewer(interiorEnemies, interiorRoot);
             }
@@ -1081,14 +1081,14 @@ namespace LastStop
         private void TryFlameSkewer(List<Enemy> targets, Transform effectRoot)
         {
             if (!flameSkewerUnlocked || levelUpOpen || gameOver) return;
-            if (flameAttackTimer < 0.7f) return;
+            if (flameAttackTimer < Layout.FlameSkewerReadySeconds) return;
             flameAttackTimer = 0f;
 
             var source = showingInterior ? interiorPlayer.localPosition : exteriorPlayer.localPosition;
             foreach (var enemy in new List<Enemy>(targets))
             {
                 if (enemy.IsDefeated || enemy.Transform == null) continue;
-                if (Vector2.Distance(enemy.Transform.localPosition, source) <= 2.4f)
+                if (Vector2.Distance(enemy.Transform.localPosition, source) <= Layout.FlameSkewerRadius)
                 {
                     DamageEnemy(enemy, FlameDamage);
                 }
@@ -1127,7 +1127,7 @@ namespace LastStop
 
         private void SpawnInteriorEnemy()
         {
-            var transform = CreateBlock("Interior Enemy", interiorRoot, new Vector2(-5.75f, -1.55f), new Vector2(0.60f, 0.60f), Color.white, 2, LastStopContentCatalog.Rusher.ExteriorSprite);
+            var transform = CreateBlock("Interior Enemy", interiorRoot, Layout.DoorEntry, new Vector2(0.60f, 0.60f), Color.white, 2, LastStopContentCatalog.Rusher.ExteriorSprite);
             interiorEnemies.Add(new Enemy { Transform = transform, Health = LastStopContentCatalog.Rusher.MaxHealth, IsInside = true });
         }
 
@@ -1151,7 +1151,7 @@ namespace LastStop
 
             if (doorwayCounter)
             {
-                ApplyInteriorKnockback(nearest, source, 1.15f);
+                ApplyInteriorKnockback(nearest, source, Layout.DoorwayCounterKnockback);
                 nearest.DoorwayStaggerTimer = 0f;
                 return;
             }
@@ -1161,18 +1161,18 @@ namespace LastStop
 
         private void DamageInteriorSweep()
         {
-            const float range = 2f;
-            const int maxTargets = 3;
+            const float range = Layout.SweepRange;
+            const int maxTargets = Layout.SweepMaxTargets;
             var source = interiorPlayer.position;
             var hitCount = 0;
             foreach (var enemy in new List<Enemy>(interiorEnemies))
             {
                 if (hitCount >= maxTargets || !IsInInteriorAttackArc(enemy, source, range)) continue;
                 var doorwayCounter = enemy.DoorwayStaggerTimer > 0f;
-                DamageEnemy(enemy, 2f);
+                DamageEnemy(enemy, Layout.SweepDamage);
                 if (enemy.Transform != null)
                 {
-                    ApplyInteriorKnockback(enemy, source, doorwayCounter ? 1.15f : 1f);
+                    ApplyInteriorKnockback(enemy, source, doorwayCounter ? Layout.DoorwayCounterKnockback : Layout.SweepKnockback);
                     enemy.DoorwayStaggerTimer = 0f;
                 }
 
@@ -1189,7 +1189,7 @@ namespace LastStop
         {
             if (enemy == null || enemy.IsDefeated || enemy.Transform == null) return false;
             var delta = enemy.Transform.position - source;
-            return Vector2.Distance(enemy.Transform.position, source) <= range && delta.x * interiorFacing >= -0.1f;
+            return Vector2.Distance(enemy.Transform.position, source) <= range && delta.x * interiorFacing >= Layout.FacingTolerance;
         }
 
         private static void ApplyInteriorKnockback(Enemy enemy, Vector3 source, float distance)
@@ -1466,10 +1466,10 @@ namespace LastStop
         {
             if (gameOver) return;
             enemy.DamageTimer += Time.deltaTime;
-            if (enemy.DamageTimer < 0.8f) return;
+            if (enemy.DamageTimer < Layout.EnemyAttackIntervalSeconds) return;
             enemy.DamageTimer = 0f;
-            var damageTaken = Mathf.Min(7f, runState.SharedHealth);
-            runState.SharedHealth = Mathf.Max(0f, runState.SharedHealth - 7f);
+            var damageTaken = Mathf.Min(Layout.EnemyHitDamage, runState.SharedHealth);
+            runState.SharedHealth = Mathf.Max(0f, runState.SharedHealth - Layout.EnemyHitDamage);
             RecordPlaytestEvent("shared_hit", playerHit ? "target=player" : "target=core");
             coreFlashTimer = 0.18f;
             if (Time.unscaledTime >= hitFeedbackWindowUntil)

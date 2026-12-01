@@ -18,15 +18,19 @@ namespace LastStop.Tests
         private static readonly Type PrototypeType = typeof(LastStopPrototype);
         private static readonly Type EnemyType = PrototypeType.GetNestedType("Enemy", BindingFlags.NonPublic);
 
-        // Current values in LastStopPrototype.cs. Only the rapid-fire step and the 50 warning
-        // threshold are director-approved (GameDesign 1.1, 1.5); the rest are current, tunable values
+        // Current game values. Director-approved: the rapid-fire step and the 50 warning threshold
+        // (GameDesign 1.1, 1.5) and the 0.6 s entry stagger until difficulty levels exist (GameDesign 1.4);
+        // the rest are current, tunable values
         // and may only be asserted by Tuning or CurrentBuild tests, never by Rule tests.
+        // Tuning pins: literal copies on purpose, so a retune of the game value fails the Tuning tests
+        // and reaches the director for approval. Do not point these at the game constants.
         public const float SharedHitDamage = 7f;
         public const float EnemyAttackInterval = 0.8f;
-        public const float PlayerReach = 0.58f;
-        public const float CoreReach = 0.70f;
-        public const float DoorwayStagger = 0.6f;
         public const float ArmorHealthBonus = 25f;
+
+        // Fixture geometry: follows the game (LastStopInteriorLayout) so placement checks stay valid.
+        public const float PlayerReach = LastStopInteriorLayout.EnemyPlayerReach;
+        public const float CoreReach = LastStopInteriorLayout.EnemyCoreReach;
 
         public PrototypeProbe(LastStopPrototype instance)
         {
