@@ -202,6 +202,22 @@ namespace LastStop.Tests
         }
 
         [UnityTest, Category(TestCategories.Rule)]
+        public IEnumerator SpaceReleaseCountsInTheExteriorView()
+        {
+            // Codex review on PR #18: releasing Space outside must clear the lock too.
+            // Batchmode has no key presses, so Space reads as released on the next frame.
+            Assert.IsFalse(Game.ShowingInterior);
+            OpenLevelUp();
+            Game.ChooseLevelUp(3);
+            Assert.IsTrue(Game.AttackNeedsRelease);
+
+            yield return Frames(1);
+
+            Assert.IsFalse(Game.ShowingInterior);
+            Assert.IsFalse(Game.AttackNeedsRelease, "the release seen in the exterior view unlocks the next interior swing");
+        }
+
+        [UnityTest, Category(TestCategories.Rule)]
         public IEnumerator EnemyOffTheCentreLine_StillReachesAndAttacksTheCore()
         {
             Game.SpawnInterior(World(new Vector2(-6f, 1.3f)));

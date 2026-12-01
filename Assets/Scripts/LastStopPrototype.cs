@@ -194,6 +194,9 @@ namespace LastStop
                 return;
             }
 
+            // The post-level-up Space release counts in either view (attacks stay interior-only).
+            ObserveAttackRelease(Keyboard.current != null && Keyboard.current.spaceKey.isPressed);
+
             if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
             {
                 RecordPlaytestEvent("tab_input");
@@ -924,11 +927,8 @@ namespace LastStop
                 flameAttackTimer = Mathf.Min(Layout.FlameSkewerReadySeconds, flameAttackTimer + deltaTime);
 
             // After a level-up closes, Space must be released once before the bat swings again (director 2026-12-01).
-            if (interiorAttackNeedsRelease)
-            {
-                if (!attackHeld) interiorAttackNeedsRelease = false;
-                return;
-            }
+            ObserveAttackRelease(attackHeld);
+            if (interiorAttackNeedsRelease) return;
 
             if (!attackHeld || interiorAttackTimer < InteriorAttackInterval) return;
 
@@ -960,6 +960,11 @@ namespace LastStop
 
         // Smaller than the core footprint's half-height plus the player radius (0.8), so no piece can jump the core.
         private const float MaxPlayerMovePiece = 0.25f;
+
+        private void ObserveAttackRelease(bool attackHeld)
+        {
+            if (interiorAttackNeedsRelease && !attackHeld) interiorAttackNeedsRelease = false;
+        }
 
         private static Vector2 QuantizeToEightWay(Vector2 direction)
         {
