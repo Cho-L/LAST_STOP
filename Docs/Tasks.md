@@ -4,11 +4,11 @@ Status values: TODO / IN PROGRESS / BLOCKED / REVIEW / DONE. Mark DONE only with
 Milestones are defined in `Docs/Roadmap.md`. Past verification records (side-view prototype, 2026-11-11 to 2026-11-19) are in `Docs/Verification/History-2026-11.md`.
 
 ## Now — M1 setup (Unity on the director's PC)
-- REVIEW - Development: test foundation PR-2, reflection-based PlayMode rule baseline (T03 to T25, rapid-fire T28a to T28c, extra rule tests E1, E2, E3, E5). Categories Rule / CurrentBuild / Tuning, one per test; Rule tests never assert Tuning numbers. Arrival is reached through `PrototypeProbe.ArrivalProgress` / `ForceArrivalOnNextFrame()`, to be replaced in the distance-based arrival PR. Decisions 2026-12-01: 0.8 s interval locked as "0.8 s plus at most one frame" (Tuning); 7 damage, 0.8 s and target-change reset are not approved numbers (Tuning); same-frame defeat vs. arrival left untested; R key not simulated (Restart() by reflection).
+- DONE - Development: test foundation PR-2 merged (PR #16, 2026-12-01; EditMode 5/5, PlayMode 32/32 on the director's PC), reflection-based PlayMode rule baseline (T03 to T25, rapid-fire T28a to T28c, extra rule tests E1, E2, E3, E5). Categories Rule / CurrentBuild / Tuning, one per test; Rule tests never assert Tuning numbers. Arrival is reached through `PrototypeProbe.ArrivalProgress` / `ForceArrivalOnNextFrame()`, to be replaced in the distance-based arrival PR. Decisions 2026-12-01: 0.8 s interval locked as "0.8 s plus at most one frame" (Tuning); 7 damage, 0.8 s and target-change reset are not approved numbers (Tuning); same-frame defeat vs. arrival left untested; R key not simulated (Restart() by reflection).
 - TODO - Development: test foundation PR-3 (optional, needs approval): rule-logic refactor plus EditMode tests (`Docs/Sprint1/Development.md` section 4).
 
 ## Next — M1 core system rework (`Docs/Roadmap.md`)
-- TODO - Development: top-down interior in small PRs (PR-0 to PR-7 in `Docs/Specs/InteriorTopDown.md`).
+- IN PROGRESS - Development: top-down interior in small PRs (PR-0 to PR-7 in `Docs/Specs/InteriorTopDown.md`). PR-0 (baseline tests) done via PR #15 and #16. PR-1 (interior layout and judgment constants in `LastStopInteriorLayout`, values unchanged) in REVIEW.
 - TODO - Development: interior capacity, clinging, bus slowdown and distance-based arrival (`Docs/Specs/BusCapacity.md`).
 - TODO - Development/Sound: stronger hit feedback (shake, flash, hit-stop, simultaneous-hit accent).
 - TODO - Producer: first playtest against `Docs/Playtest.md` once the top-down interior is playable.
