@@ -70,9 +70,13 @@ The playable prototype (Windows build of 2026-11-19) implements the earlier base
 | Arrival | 480 s timer (`DemoDurationSeconds`, `Assets/Scripts/LastStopPrototype.cs:44`) | Distance-based, slowed by clinging enemies |
 | Enemy targeting | Fixed attack distances, no detection range | Per-creature detection range (interior only) |
 | Player/enemy collision | Pass through | Enemies block the player |
-| Rapid-fire card | +1 damage | Faster fire rate |
 | Art | Downscaled AI images, side-view interior sprites | HD pixel art, 8 directions |
 | Hit feedback | Basic sound and pose | Shake, flash, hit-stop, simultaneous-hit accent |
+
+Implemented since that build:
+- Rapid-fire card: raises fire rate (+50% of the base rate per pick) instead of damage. Merged in PR #7 (2026-11-30); covered by PlayMode tests T28a and T28b.
+
+Current-build behaviour that these changes will replace is pinned by PlayMode tests in the `CurrentBuild` category, and current numbers that are not director-approved by the `Tuning` category (`Assets/Tests/PlayMode`). Rewrite or delete them in the rework PRs; `Rule` tests must keep passing.
 
 ---
 
