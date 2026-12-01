@@ -160,7 +160,7 @@ namespace LastStop.Tests
         // Interior positions relative to the core and the player (world space; the interior sits at x = +100).
         protected Vector3 CoreOnlyPosition => Game.InteriorCore.position + new Vector3(-0.3f, 0f, 0f);
         protected Vector3 PlayerOnlyPosition => Game.InteriorPlayer.position + new Vector3(-0.3f, 0f, 0f);
-        protected Vector3 PlayerAndCorePosition => Game.InteriorPlayer.position + new Vector3(-0.5f, 0.05f, 0f);
+        protected Vector3 PlayerAndCorePosition => Game.InteriorPlayer.position + new Vector3(-0.55f, 0f, 0f);
 
         protected void AssertReach(Vector3 position, bool player, bool core)
         {

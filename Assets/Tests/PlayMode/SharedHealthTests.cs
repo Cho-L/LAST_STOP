@@ -95,7 +95,9 @@ namespace LastStop.Tests
         {
             // Player priority is an approved rule (InteriorTopDown 4.3), but this fixture depends on the current
             // side-view reach 0.58 / 0.70, replaced by player 0.75 / core edge 0.35 (InteriorTopDown section 8).
-            // Rewrite with the new reach in the top-down PR; keep the priority assertion.
+            // Rewrite with the new reach in the top-down PR-3; keep the priority assertion.
+            // Layout A puts the player 2 wu behind the core, so stand at the core's edge (a reachable spot).
+            Game.PlayerLocal = LastStopInteriorLayout.CorePosition + new Vector2(1.2f, 0f);
             AssertReach(PlayerAndCorePosition, player: true, core: true);
             var enemy = Game.SpawnInterior(PlayerAndCorePosition);
 

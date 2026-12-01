@@ -111,7 +111,10 @@ namespace LastStop
         private float hintToastUntil;
         private string pendingHintMessage;
         private float pendingHintDuration;
-        private float interiorFacing = -1f;
+        private float interiorFacing = -1f; // horizontal sign for the side-view sprite flip
+        private Vector2 interiorFacingDirection = Vector2.left; // 8-way facing used by movement and bat arcs
+        private Transform interiorFacingMarker;
+        private bool interiorAttackNeedsRelease;
         private int interiorComboStep;
         private bool interiorHintShown;
 
@@ -190,6 +193,9 @@ namespace LastStop
                 HandleLevelUpInput();
                 return;
             }
+
+            // The post-level-up Space release counts in either view (attacks stay interior-only).
+            ObserveAttackRelease(Keyboard.current != null && Keyboard.current.spaceKey.isPressed);
 
             if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
             {
@@ -424,21 +430,20 @@ namespace LastStop
 
         private void CreateInterior()
         {
+            // Top-down layout A drawn with placeholder colour blocks; the side-view backdrop art no longer
+            // matches the layout and is not used until the Art A4 tiles arrive (director 2026-12-01).
             var backdropWidth = Mathf.Max(20f, interiorCamera.orthographicSize * interiorCamera.aspect * 2f + 2f);
-            var hasInteriorArt = artSprites.ContainsKey("NightBusInterior_Backdrop");
-            if (hasInteriorArt)
-            {
-                CreateBlock("Night Bus Interior", interiorRoot, Vector2.zero,
-                    new Vector2(backdropWidth, 11.5f), Color.white, -2, "NightBusInterior_Backdrop");
-            }
-            else
-            {
-                CreateBlock("Interior Background", interiorRoot, Vector2.zero, new Vector2(backdropWidth, 12f), new Color(0.075f, 0.08f, 0.11f), -2);
-                CreateBlock("Bus Floor", interiorRoot, new Vector2(0f, -2.1f), new Vector2(15.5f, 0.55f), new Color(0.22f, 0.18f, 0.14f), -1);
-                CreateBlock("Bus Ceiling", interiorRoot, new Vector2(0f, 2.35f), new Vector2(15.5f, 0.32f), new Color(0.34f, 0.27f, 0.17f), -1);
-                CreateBlock("Driver Cabin", interiorRoot, new Vector2(6.4f, -0.45f), new Vector2(0.65f, 3.8f), new Color(0.20f, 0.24f, 0.32f), 0);
-            }
+            CreateBlock("Interior Background", interiorRoot, Vector2.zero, new Vector2(backdropWidth, 12f), new Color(0.075f, 0.08f, 0.11f), -4);
+            CreateLayoutBlock("Bus Floor", Layout.FloorBlock, new Color(0.22f, 0.18f, 0.14f), -3);
+            CreateLayoutBlock("Upper Wall", Layout.UpperWallBlock, new Color(0.30f, 0.32f, 0.38f), -2);
+            CreateLayoutBlock("Lower Wall", Layout.LowerWallBlock, new Color(0.30f, 0.32f, 0.38f), -2);
+            CreateLayoutBlock("Upper Seats", Layout.UpperSeatBlock, new Color(0.16f, 0.24f, 0.42f), -2);
+            CreateLayoutBlock("Lower Seats", Layout.LowerSeatBlock, new Color(0.16f, 0.24f, 0.42f), -2);
+            CreateLayoutBlock("Door", Layout.DoorBlock, new Color(1f, 0.70f, 0.25f), -1);
+            CreateLayoutBlock("Driver Cabin", Layout.DriverBlock, new Color(0.20f, 0.24f, 0.32f), -1);
             interiorPlayer = CreateBlock("Interior Player", interiorRoot, Layout.PlayerStart, new Vector2(0.70f, 0.90f), Color.white, 2, LastStopContentCatalog.RookieGuard.InteriorSprite);
+            interiorFacingMarker = CreateBlock("Interior Facing Marker", interiorRoot, Layout.PlayerStart, new Vector2(0.30f, 0.10f), new Color(1f, 0.85f, 0.30f), 4);
+            UpdateFacingMarker();
             ConfigureInteriorSwing();
             interiorCore = new GameObject("Interior Core").transform;
             interiorCore.SetParent(interiorRoot, false);
@@ -446,6 +451,11 @@ namespace LastStop
             coreVisual = CreateBlock("Core Visual", interiorCore, Vector2.zero, new Vector2(0.96f, 1.05f), Color.white, 3, "LastStop_InteriorCore_v1");
             coreVisualRenderer = coreVisual.GetComponent<SpriteRenderer>();
             coreVisualBaseScale = coreVisual.localScale;
+        }
+
+        private void CreateLayoutBlock(string name, Rect area, Color color, int order)
+        {
+            CreateBlock(name, interiorRoot, area.center, area.size, color, order);
         }
 
         private void UpdateCorePresentation()
@@ -881,61 +891,145 @@ namespace LastStop
 
         private void MoveInteriorEnemyTowardsCore(Transform enemyTransform, float deltaTime)
         {
-            var position = enemyTransform.position;
-            position.x = Mathf.MoveTowards(position.x, interiorCore.position.x,
+            // Straight line toward the core in 2D, so enemies knocked off the centre line still reach it.
+            // Steering, separation and core avoidance arrive with PR-3.
+            enemyTransform.position = Vector3.MoveTowards(enemyTransform.position, interiorCore.position,
                 LastStopContentCatalog.Rusher.InteriorSpeed * deltaTime);
-            enemyTransform.position = position;
         }
 
         private void MoveInteriorPlayerAndAttack()
         {
-            var localPosition = interiorPlayer.localPosition;
-            var previousX = localPosition.x;
-            var playerMotion = interiorPlayer.GetComponent<LastStopSpriteMotion>();
-            var movement = ReadMovement();
-            if (!Mathf.Approximately(movement.x, 0f))
-            {
-                interiorFacing = Mathf.Sign(movement.x);
-                playerMotion.SetFacing(interiorFacing);
-            }
+            var attackHeld = Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
+            StepInteriorPlayer(ReadMovement(), attackHeld, Time.deltaTime);
+        }
 
-            localPosition += (Vector3)(new Vector2(movement.x, 0f) * LastStopContentCatalog.RookieGuard.MoveSpeed * Time.deltaTime);
-            localPosition = new Vector3(Mathf.Clamp(localPosition.x, Layout.PlayerMinX, Layout.PlayerMaxX), Layout.PlayerLaneY, 0f);
-            interiorPlayer.localPosition = localPosition;
-            if (!playtestMovementLogged && !Mathf.Approximately(previousX, localPosition.x))
+        /// <summary>One interior player step from already-read input, so tests can drive it without a keyboard.</summary>
+        private void StepInteriorPlayer(Vector2 movement, bool attackHeld, float deltaTime)
+        {
+            var previous = (Vector2)interiorPlayer.localPosition;
+            if (movement.sqrMagnitude > 0.0001f) SetInteriorFacing(QuantizeToEightWay(movement));
+
+            // Move in short pieces so a long frame (hitch, alt-tab) cannot carry the player through the core.
+            var travel = Vector2.ClampMagnitude(movement, 1f) * LastStopContentCatalog.RookieGuard.MoveSpeed * deltaTime;
+            var pieces = Mathf.Max(1, Mathf.CeilToInt(travel.magnitude / MaxPlayerMovePiece));
+            var next = previous;
+            for (var piece = 0; piece < pieces; piece++) next = ConstrainPlayerFeet(next + travel / pieces);
+            interiorPlayer.localPosition = next;
+            UpdateFacingMarker();
+            if (!playtestMovementLogged && (next - previous).sqrMagnitude > 0f)
             {
                 playtestMovementLogged = true;
                 RecordPlaytestEvent("first_interior_move");
             }
 
-            interiorAttackTimer += Time.deltaTime;
+            interiorAttackTimer += deltaTime;
             if (flameSkewerUnlocked)
-                flameAttackTimer = Mathf.Min(Layout.FlameSkewerReadySeconds, flameAttackTimer + Time.deltaTime);
-            if (Keyboard.current != null && Keyboard.current.spaceKey.isPressed && interiorAttackTimer >= InteriorAttackInterval)
+                flameAttackTimer = Mathf.Min(Layout.FlameSkewerReadySeconds, flameAttackTimer + deltaTime);
+
+            // After a level-up closes, Space must be released once before the bat swings again (director 2026-12-01).
+            ObserveAttackRelease(attackHeld);
+            if (interiorAttackNeedsRelease) return;
+
+            if (!attackHeld || interiorAttackTimer < InteriorAttackInterval) return;
+
+            interiorAttackTimer = 0f;
+            AdvanceInteriorCombo();
+            var isFinisher = interiorComboStep == 3;
+            var range = isFinisher ? Layout.SweepRange : interiorComboStep == 1 ? Layout.StrikeOneRange : Layout.StrikeTwoRange;
+            var halfAngle = isFinisher ? Layout.SweepHalfAngleDegrees : Layout.StrikeHalfAngleDegrees;
+            SnapFacingToTargetIfArcEmpty(range, halfAngle);
+            var playerMotion = interiorPlayer.GetComponent<LastStopSpriteMotion>();
+            if (playerMotion != null) playerMotion.TriggerAttack(interiorComboStep, interiorFacing);
+            if (!playtestAttackLogged)
             {
-                interiorAttackTimer = 0f;
-                AdvanceInteriorCombo();
-                playerMotion.TriggerAttack(interiorComboStep, interiorFacing);
-                if (!playtestAttackLogged)
-                {
-                    playtestAttackLogged = true;
-                    RecordPlaytestEvent("first_interior_attack");
-                }
-                var isFinisher = interiorComboStep == 3;
-                SpawnInteriorAttackFeedback(interiorComboStep, playerMotion.HasSwingSprites);
-                if (isFinisher)
-                {
-                    DamageInteriorSweep();
-                }
-                else
-                {
-                    var range = interiorComboStep == 1 ? Layout.StrikeOneRange : Layout.StrikeTwoRange;
-                    var knockback = interiorComboStep == 2 ? Layout.StrikeTwoKnockback : 0f;
-                    DamageNearestInFacing(interiorEnemies, interiorPlayer.position, range, Layout.StrikeDamage, knockback);
-                }
-                TryFlameSkewer(interiorEnemies, interiorRoot);
+                playtestAttackLogged = true;
+                RecordPlaytestEvent("first_interior_attack");
+            }
+            SpawnInteriorAttackFeedback(interiorComboStep, playerMotion != null && playerMotion.HasSwingSprites);
+            if (isFinisher)
+            {
+                DamageInteriorSweep();
+            }
+            else
+            {
+                var knockback = interiorComboStep == 2 ? Layout.StrikeTwoKnockback : Layout.StrikeOneKnockback;
+                DamageNearestInFacing(interiorEnemies, interiorPlayer.position, range, Layout.StrikeDamage, knockback);
+            }
+            TryFlameSkewer(interiorEnemies, interiorRoot);
+        }
+
+        // Smaller than the core footprint's half-height plus the player radius (0.8), so no piece can jump the core.
+        private const float MaxPlayerMovePiece = 0.25f;
+
+        private void ObserveAttackRelease(bool attackHeld)
+        {
+            if (interiorAttackNeedsRelease && !attackHeld) interiorAttackNeedsRelease = false;
+        }
+
+        private static Vector2 QuantizeToEightWay(Vector2 direction)
+        {
+            var angle = Mathf.Round(Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg / 45f) * 45f * Mathf.Deg2Rad;
+            var snapped = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            return new Vector2(Mathf.Round(snapped.x * 1e4f) / 1e4f, Mathf.Round(snapped.y * 1e4f) / 1e4f).normalized;
+        }
+
+        private void SetInteriorFacing(Vector2 direction)
+        {
+            interiorFacingDirection = direction;
+            if (Mathf.Abs(direction.x) > 0.01f)
+            {
+                interiorFacing = Mathf.Sign(direction.x);
+                var playerMotion = interiorPlayer.GetComponent<LastStopSpriteMotion>();
+                if (playerMotion != null) playerMotion.SetFacing(interiorFacing);
             }
 
+            UpdateFacingMarker();
+        }
+
+        private void UpdateFacingMarker()
+        {
+            if (interiorFacingMarker == null || interiorPlayer == null) return;
+            interiorFacingMarker.localPosition = interiorPlayer.localPosition + (Vector3)(interiorFacingDirection * 0.55f);
+            interiorFacingMarker.localRotation = Quaternion.Euler(0f, 0f,
+                Mathf.Atan2(interiorFacingDirection.y, interiorFacingDirection.x) * Mathf.Rad2Deg);
+        }
+
+        /// <summary>Keeps the player's feet in the aisle and outside the core footprint (grown by the player radius).</summary>
+        private static Vector2 ConstrainPlayerFeet(Vector2 feet)
+        {
+            var area = Layout.PlayerArea;
+            feet.x = Mathf.Clamp(feet.x, area.xMin, area.xMax);
+            feet.y = Mathf.Clamp(feet.y, area.yMin, area.yMax);
+            var radii = Layout.CoreFootprint + Vector2.one * Layout.PlayerBodyRadius;
+            var offset = feet - Layout.CorePosition;
+            var inside = offset.x * offset.x / (radii.x * radii.x) + offset.y * offset.y / (radii.y * radii.y);
+            if (inside >= 1f) return feet;
+            // Layout A keeps the grown footprint (x 0.8..3.2, y -0.8..0.8) well inside the player area,
+            // so the push-out never leaves the aisle and needs no second clamp.
+            return inside < 1e-6f
+                ? Layout.CorePosition + new Vector2(radii.x, 0f)
+                : Layout.CorePosition + offset / Mathf.Sqrt(inside);
+        }
+
+        /// <summary>Aim assist (InteriorTopDown 3.3 A3, approved): with nothing in the arc, turn to the nearest enemy in range.</summary>
+        private void SnapFacingToTargetIfArcEmpty(float range, float halfAngleDegrees)
+        {
+            var source = interiorPlayer.position;
+            Enemy nearest = null;
+            var nearestDistance = float.MaxValue;
+            foreach (var enemy in interiorEnemies)
+            {
+                if (enemy == null || enemy.IsDefeated || enemy.Transform == null) continue;
+                if (IsInInteriorAttackArc(enemy, source, range, halfAngleDegrees)) return;
+                var distance = Vector2.Distance(enemy.Transform.position, source);
+                if (distance > range || distance >= nearestDistance) continue;
+                nearest = enemy;
+                nearestDistance = distance;
+            }
+
+            if (nearest == null) return;
+            var toTarget = (Vector2)(nearest.Transform.position - source);
+            if (toTarget.sqrMagnitude > 0.0001f) SetInteriorFacing(QuantizeToEightWay(toTarget));
         }
 
         private void AdvanceInteriorCombo()
@@ -971,9 +1065,11 @@ namespace LastStop
                 var reach = finisher ? 1.1f : comboStep == 2 ? 0.84f : 0.72f;
                 var size = finisher ? new Vector2(1.55f, 1.05f) : new Vector2(0.95f, 0.68f);
                 var color = finisher ? new Color(1f, 0.72f, 0.22f) : Color.white;
-                var slashPosition = interiorPlayer.localPosition + Vector3.right * interiorFacing * reach;
+                var slashPosition = interiorPlayer.localPosition + (Vector3)(interiorFacingDirection * reach);
                 var slash = CreateBlock(finisher ? "내부 3타 마무리" : "내부 근접 타격", interiorRoot, slashPosition, size, color, 5, "Vfx_Hit");
-                slash.GetComponent<SpriteRenderer>().flipX = interiorFacing < 0f;
+                slash.GetComponent<SpriteRenderer>().flipX = interiorFacingDirection.x < 0f;
+                var tilt = Mathf.Atan2(interiorFacingDirection.y, Mathf.Abs(interiorFacingDirection.x)) * Mathf.Rad2Deg;
+                slash.localRotation = Quaternion.Euler(0f, 0f, interiorFacingDirection.x < 0f ? -tilt : tilt);
                 DestroyPresentation(slash.gameObject, finisher ? 0.2f : 0.12f);
             }
             PlayFeedbackTone(finisher ? 880f : comboStep == 2 ? 740f : 659f, finisher ? 0.115f : comboStep == 2 ? 0.08f : 0.07f);
@@ -1137,7 +1233,7 @@ namespace LastStop
             var nearestDistance = range;
             foreach (var enemy in targets)
             {
-                if (!IsInInteriorAttackArc(enemy, source, range)) continue;
+                if (!IsInInteriorAttackArc(enemy, source, range, Layout.StrikeHalfAngleDegrees)) continue;
                 var distance = Vector2.Distance(enemy.Transform.position, source);
                 if (distance > nearestDistance) continue;
                 nearest = enemy;
@@ -1165,9 +1261,11 @@ namespace LastStop
             const int maxTargets = Layout.SweepMaxTargets;
             var source = interiorPlayer.position;
             var hitCount = 0;
-            foreach (var enemy in new List<Enemy>(interiorEnemies))
+            var targets = interiorEnemies.FindAll(enemy => IsInInteriorAttackArc(enemy, source, range, Layout.SweepHalfAngleDegrees));
+            targets.Sort((a, b) => Vector2.Distance(a.Transform.position, source).CompareTo(Vector2.Distance(b.Transform.position, source)));
+            foreach (var enemy in targets)
             {
-                if (hitCount >= maxTargets || !IsInInteriorAttackArc(enemy, source, range)) continue;
+                if (hitCount >= maxTargets) break;
                 var doorwayCounter = enemy.DoorwayStaggerTimer > 0f;
                 DamageEnemy(enemy, Layout.SweepDamage);
                 if (enemy.Transform != null)
@@ -1185,18 +1283,31 @@ namespace LastStop
             }
         }
 
-        private bool IsInInteriorAttackArc(Enemy enemy, Vector3 source, float range)
+        /// <summary>
+        /// Feet-to-feet distance within range and the enemy inside the facing arc, widened by the enemy body
+        /// radius so an enemy straddling the arc edge is hit (InteriorTopDown 3.4).
+        /// </summary>
+        private bool IsInInteriorAttackArc(Enemy enemy, Vector3 source, float range, float halfAngleDegrees)
         {
             if (enemy == null || enemy.IsDefeated || enemy.Transform == null) return false;
-            var delta = enemy.Transform.position - source;
-            return Vector2.Distance(enemy.Transform.position, source) <= range && delta.x * interiorFacing >= Layout.FacingTolerance;
+            var delta = (Vector2)(enemy.Transform.position - source);
+            var distance = delta.magnitude;
+            if (distance > range) return false;
+            if (distance < 0.0001f) return true;
+            var slack = Mathf.Asin(Mathf.Min(1f, Layout.EnemyBodyRadius / distance)) * Mathf.Rad2Deg;
+            return Vector2.Angle(interiorFacingDirection, delta) <= halfAngleDegrees + slack;
         }
 
-        private static void ApplyInteriorKnockback(Enemy enemy, Vector3 source, float distance)
+        /// <summary>Pushes the enemy away from the attacker and keeps it inside the aisle (test N6).</summary>
+        private void ApplyInteriorKnockback(Enemy enemy, Vector3 source, float distance)
         {
-            var direction = Mathf.Sign(enemy.Transform.position.x - source.x);
-            if (Mathf.Approximately(direction, 0f)) direction = -1f;
-            enemy.Transform.localPosition += Vector3.right * direction * distance;
+            var direction = (Vector2)(enemy.Transform.position - source);
+            direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : interiorFacingDirection;
+            var local = (Vector2)enemy.Transform.localPosition + direction * distance;
+            var area = Layout.EnemyArea;
+            local.x = Mathf.Clamp(local.x, area.xMin, area.xMax);
+            local.y = Mathf.Clamp(local.y, area.yMin, area.yMax);
+            enemy.Transform.localPosition = local;
         }
 
         private void DamageNearest(List<Enemy> targets, Vector3 source, float range, float damage)
@@ -1444,6 +1555,7 @@ namespace LastStop
             levelUpPanel.gameObject.SetActive(false);
             levelUpDim.gameObject.SetActive(false);
             Time.timeScale = 1f;
+            interiorAttackNeedsRelease = true;
             SetHudVisible(true);
             ShowHint(rewardMessage, 1.8f);
         }
@@ -1621,7 +1733,7 @@ namespace LastStop
                 ? new Color(0.36f, 0.07f, 0.06f, 0.94f)
                 : new Color(0.015f, 0.02f, 0.035f, 0.88f);
             objectiveLabel.text = showingInterior
-                ? "코어 방어 · Space: 공격 · Tab: 외부"
+                ? "코어 방어 · WASD: 이동 · Space: 공격 · Tab: 외부"
                 : recentInteriorHit
                     ? hitSourceMessage + " · Tab: 내부"
                     : "자동 전투 중   Tab: 버스 내부";

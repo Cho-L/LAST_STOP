@@ -93,6 +93,15 @@ namespace LastStop.Tests
         public void DamageEnemy(EnemyProbe enemy, float damage) => Call("DamageEnemy", enemy.Raw, damage);
         public void DamageSharedHealth(EnemyProbe enemy, bool playerHit) => Call("DamageSharedHealth", enemy.Raw, playerHit);
 
+        // ---- interior player (top-down) ----
+        public Vector2 InteriorFacing { get => Get<Vector2>("interiorFacingDirection"); set => Set("interiorFacingDirection", value); }
+        public bool AttackNeedsRelease => Get<bool>("interiorAttackNeedsRelease");
+        public Vector2 PlayerLocal { get => InteriorPlayer.localPosition; set => InteriorPlayer.localPosition = value; }
+
+        /// <summary>Runs one interior player step with the given input, bypassing the keyboard.</summary>
+        public void StepInteriorPlayer(Vector2 movement, bool attackHeld, float deltaTime) =>
+            Call("StepInteriorPlayer", movement, attackHeld, deltaTime);
+
         public void TransferInside(EnemyProbe enemy)
         {
             var index = ExteriorEnemies.IndexOf(enemy.Raw);
